@@ -25,7 +25,8 @@ const zipName = `The-Shape-Road-${tag}-win64.zip`;
 const zip = path.join(outDir, zipName);
 fs.rmSync(zip, { force: true });
 console.log('Zipping', gameDir);
-execFileSync('tar', ['-a', '-c', '-f', zip, '-C', gameDir, '.'], { stdio: 'inherit' });
+const TAR = path.join(process.env.SystemRoot || 'C:/Windows', 'System32', 'tar.exe'); // Windows bsdtar (not Git's GNU tar)
+execFileSync(TAR, ['-a', '-c', '-f', zip, '-C', gameDir, '.'], { stdio: 'inherit' });
 console.log('Zip size', (fs.statSync(zip).size / 1048576).toFixed(1), 'MB');
 
 // Release notes from the newest changelog entry

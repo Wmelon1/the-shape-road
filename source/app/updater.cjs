@@ -112,7 +112,7 @@ async function download(sender) {
   const dest = path.join(root, 'build');
   fs.mkdirSync(dest, { recursive: true });
   try {
-    await run('tar', ['-xf', zip, '-C', dest]);
+    await run(path.join(process.env.SystemRoot || 'C:/Windows', 'System32', 'tar.exe'), ['-xf', zip, '-C', dest]);
   } catch (e) {
     await run('powershell', ['-NoProfile', '-Command', `Expand-Archive -LiteralPath '${zip.replace(/'/g, "''")}' -DestinationPath '${dest.replace(/'/g, "''")}' -Force`]);
   }
