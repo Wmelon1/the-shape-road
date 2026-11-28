@@ -1,0 +1,11 @@
+# build output
+Game/
+release/
+.build-tmp/
+source/dist/
+source/node_modules/
+
+# local only
+*.lnk
+source/.claude/
+.claude/
