@@ -7,8 +7,10 @@ import { Builder, mergeStatic } from '../engine/model.js';
 import { T as OFF } from './towers_offense.js';
 import { T as DEF } from './towers_defense.js';
 import { T as SUP } from './towers_support.js';
+import { T as V13T } from './towers_v13_turrets.js';
+import { T as V13H } from './towers_v13_humanoids.js';
 
-const T = { ...OFF, ...DEF, ...SUP };
+const T = { ...OFF, ...DEF, ...SUP, ...V13T, ...V13H };
 
 export function buildTowerModel(id, L, opts = {}) {
   const root = new THREE.Group();

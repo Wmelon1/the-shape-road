@@ -1,5 +1,5 @@
-THE SHAPE ROAD  -  v1.1.5 alpha
-================================
+THE SHAPE ROAD  -  v1.3 alpha
+==============================
 
 HOW TO PLAY
 -----------
@@ -8,7 +8,7 @@ Double-click "The Shape Road" shortcut in this folder
 
 On first launch you'll pick a username. You start with 6 towers:
 Pellet Trooper, Boomstack Cannon, Frost Wisp, Bulwark Golem, Harvester Mill, War Drummer.
-Earn Shards by playing, then unlock the other 19 towers in the Shop.
+Earn Shards by playing, then unlock the other 35 towers in the Shop.
 
 CONTROLS
 --------

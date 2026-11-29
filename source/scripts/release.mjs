@@ -1,6 +1,7 @@
 // Publishes the packaged game (../Game) as a GitHub release that the in-game auto-updater picks up.
 //   npm run package        (build the exe first)
 //   npm run release        (zip ../Game and create release v<version> on GitHub)
+//   npm run release -- <dir>   (publish a packaged build from another folder, e.g. when ../Game is in use)
 // Requires the GitHub CLI (gh) to be logged in with access to the repository.
 import fs from 'fs';
 import path from 'path';
@@ -13,7 +14,7 @@ const top = path.resolve(root, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const version = pkg.version; // e.g. 1.2.0-alpha
 const tag = 'v' + version;
-const gameDir = path.join(top, 'Game');
+const gameDir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(top, 'Game');
 if (!fs.existsSync(path.join(gameDir, 'The Shape Road.exe'))) {
   console.error('No packaged build found - run "npm run package" first.');
   process.exit(1);

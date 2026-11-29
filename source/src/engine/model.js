@@ -374,6 +374,16 @@ export function animate(root, ctx) {
       case 'p2':
         o.visible = a.amp > 0 ? !!ctx.p2 : !ctx.p2;
         break;
+      // tower charge level 0..1 since the last shot (Nova Cannon etc.)
+      case 'charge': {
+        const v = ctx.charge ?? 1;
+        if (a.prop === 'scale') {
+          const f = 1 - a.amp + a.amp * v;
+          o.scale.set(a.scl.x * f, a.scl.y * f, a.scl.z * f);
+        } else if (a.prop === 'pos') o.position[a.ax] = a.base[a.ax] + v * a.r;
+        else o.rotation[a.ax] = a.rot[a.ax] + t * a.sp * (0.25 + v * 1.5);
+        break;
+      }
       case 'p2spin':
         o.rotation[a.ax] = a.rot[a.ax] + t * a.sp * (ctx.p2 ? a.r : 1);
         break;

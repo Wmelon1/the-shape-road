@@ -1,6 +1,6 @@
 # build output
-Game/
-release/
+/Game/
+/release/
 .build-tmp/
 source/dist/
 source/node_modules/

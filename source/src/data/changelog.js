@@ -1,7 +1,25 @@
-export const VERSION = '1.2 alpha';
-export const VERSION_ID = '1.2.0-alpha';
+export const VERSION = '1.3 alpha';
+export const VERSION_ID = '1.3.0-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.3 alpha',
+    date: '2026-11-28',
+    title: 'Arsenal',
+    notes: [
+      { tag: 'New', text: '16 new towers: 10 turrets and 6 Orb Folk heroes, all Offense or Defense. Unlock them in the Shop. Each has its own model, attack and 5 to 6 visible upgrades.' },
+      { tag: 'New', text: 'Gatling Hive spins up the longer it fires. Skypiercer Silo launches homing missile salvos that hit flying enemies. Cinder Bellows breathes a fire cone.' },
+      { tag: 'New', text: 'Buzzsaw Thresher flings sawblades that ricochet between enemies. Nova Cannon charges a miniature sun into one huge blast. Solar Mirror Array burns a line through the horde.' },
+      { tag: 'New', text: 'Comet Archer looses piercing arrows that can crit. Kunai Shade throws fans of kunai and hits hidden enemies harder. Storm Caller calls lightning bolts that can stun.' },
+      { tag: 'New', text: 'Harpoon Ballista pins smaller enemies and hits big foes harder. Cryo Battery lobs ice canisters that slow, then freeze. Thunder Gong sends out shockwaves that knock the horde back.' },
+      { tag: 'New', text: 'Tar Pitcher lobs scalding tar pools that slow everything wading through. Bellhammer Paladin smashes everything in front of it. Gloom Alchemist throws acid that strips armor, burns and slows. Chainbinder holds enemies in place with spectral chains.' },
+      { tag: 'Change', text: 'Price rebalance for towers that swept the game. Placing, upgrading and unlocking now cost more: Prism Lancer +50%, Railspire +60%, Blade Dancer +40%, Skyguard Flak +40% and Starfall Sage +25%.' },
+      { tag: 'Change', text: 'Damage-only early towers are cheaper to place and upgrade: Pellet Trooper -25% (now $150), Shard Halo -25% (unlock 300 Shards) and Boomstack Cannon -15%.' },
+      { tag: 'Change', text: "Bosses and minibosses can't be stunned, frozen, pinned or held any more. Effects that would hold them in place slow them instead." },
+      { tag: 'Change', text: 'Gravity Monk is limited to one per player and pulls less often: every 6.5s at base, down to 4s at max level (was 5s to 3.5s).' },
+      { tag: 'Tech', text: 'Every design prompt behind the game is kept in the prompts folder of the GitHub repo.' },
+    ],
+  },
   {
     version: '1.2 alpha',
     date: '2026-11-28',

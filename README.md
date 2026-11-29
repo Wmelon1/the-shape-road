@@ -1,12 +1,12 @@
 # The Shape Road
 
 **A cel-shaded 3D tower defense built entirely from geometric shapes.** Hold the road against four
-families of living geometry with 25 towers, from glossy orb-folk heroes to clockwork turrets and
+families of living geometry with 41 towers, from glossy orb-folk heroes to clockwork turrets and
 crystal spirits. Play alone or with up to four friends over LAN.
 
 ![Gameplay](docs/screenshots/gameplay.jpg)
 
-> Current version: **1.2 alpha**. Windows 10/11, 64-bit. Rendered on the GPU with three.js inside Electron.
+> Current version: **1.3 alpha**. Windows 10/11, 64-bit. Rendered on the GPU with three.js inside Electron.
 
 ## Download
 
@@ -16,8 +16,8 @@ crystal spirits. Play alone or with up to four friends over LAN.
 
 ## Features
 
-- **25 unique towers** in three roles: Offense, Defense and Support. Bring up to six per match, and upgrade each tower up to 7 times; every level visibly changes the model.
-- **Orb Folk, turrets and entities**: humanoid towers are floating, disconnected glossy orbs with big expressive eyes. The rest are machines or living creatures such as a storm jellyfish, a frost wisp and a bramble beast.
+- **41 unique towers** in three roles: Offense, Defense and Support. Version 1.3 added 16 more, including a Gatling Hive, a Nova Cannon, a Storm Caller and a Chainbinder. Bring up to six per match, and upgrade each tower up to 7 times; every level visibly changes the model.
+- **Orb Folk, turrets and entities**: humanoid towers are floating, disconnected glossy orbs with big expressive eyes. The rest are machines or living creatures such as a storm jellyfish, a frost wisp and a bramble beast. Bosses and minibosses can't be stunned, so plan for them.
 - **62 enemies across four themed families**:
   - Meadow Sprites (Easy)
   - Clockwork Brigade (Normal)
@@ -83,6 +83,8 @@ npm start          # run the Electron app from source
 npm run package    # build "The Shape Road.exe" into ../Game
 npm run release    # zip ../Game and publish it as a GitHub release (uses the gh CLI)
 npm run simtest -- normal meadow pellet,cannon,frost,golem,mill,drum   # headless balance bot
+node scripts/maxbench.mjs 25          # one maxed copy of every tower, damage over 25 Hard waves
+node scripts/pricecheck.mjs           # effective DPS per dollar invested at base, mid and max level
 ```
 
 The in-game auto-updater reads the latest release of this repository and downloads the asset whose
@@ -99,8 +101,9 @@ source/
   src/game/       match simulation (host-authoritative), towers, enemies, projectiles, effects
   src/data/       towers, enemies, modes, maps, save/progression, changelog
   src/ui/         menus, HUD, hover cards, chat, icons
-  scripts/        build, package, release, icon generator, balance bot
+  scripts/        build, package, release, icon generator, balance tools (simtest bot, maxbench, pricecheck)
 docs/screenshots/ images used in this README
+prompts/          every design prompt behind each version, kept for review
 ```
 
 ## Credits

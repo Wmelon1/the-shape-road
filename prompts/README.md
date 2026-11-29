@@ -1,0 +1,27 @@
+# Prompts
+
+Every request that shaped The Shape Road, one file per update, in the order they were made.
+They are kept verbatim (typos included) so the original intent can be reviewed later.
+
+| Update | File |
+|---|---|
+| 1.0.0 alpha: the first build | [1.0.0 alpha - first build.md](1.0.0%20alpha%20-%20first%20build.md) |
+| 1.0.1 alpha: DPS readout, title easter egg, colour and pixel settings | [1.0.1 alpha - dps, easter egg, visual settings.md](1.0.1%20alpha%20-%20dps,%20easter%20egg,%20visual%20settings.md) |
+| 1.1 alpha: tower redesign into Orb Folk, turrets and entities | [1.1 alpha - tower redesign (orb folk).md](1.1%20alpha%20-%20tower%20redesign%20(orb%20folk).md) |
+| 1.1.5 alpha: enemy remodel, calmer summons, bigger wave rewards | [1.1.5 alpha - enemy remodel, summons, economy.md](1.1.5%20alpha%20-%20enemy%20remodel,%20summons,%20economy.md) |
+| 1.2 alpha: hover info, detection display, auto-updater, GitHub | [1.2 alpha - hover info, detections, auto-updater.md](1.2%20alpha%20-%20hover%20info,%20detections,%20auto-updater.md) |
+| 1.3 alpha: 16 new towers | [1.3 alpha - 16 new towers.md](1.3%20alpha%20-%2016%20new%20towers.md) |
+
+## Standing design rules gathered from these prompts
+
+- **Look:** cel/anime shading, vibrant colours and a very slight pixel filter, in the spirit of BOTW/TOTK. Everything is built from basic shapes into complex silhouettes, with floating, disconnected joints.
+- **Offense and defense towers** are humanoids (Orb Folk: glossy floating orbs, never human-looking), turrets, or entities (living things that are not humanoids). Support towers are free-form.
+- **Entities** don't get big cartoon eyes; give them eyes only when they suit the creature.
+- **Upgrades:** up to 7 per tower, and every one makes a clear visual change.
+- **Loadout:** at most 6 towers per match. **Placement** is free.
+- **Catastrophic** enemies are all unique and themed on ancient ruins. Every mode has minibosses and a final boss with attacks.
+- **Boss summons** only happen while the boss is under attack.
+- **Wave rewards** grow every wave.
+- **Multiplayer:** hover info is private to each player.
+- **Shipping:** every update is packaged as an exe, published as a GitHub release and offered by the in-game auto-updater.
+- **Don't copy** Tower Defense Simulator or Bloons TD6.

@@ -132,6 +132,8 @@ export class Audio {
       case 'shard': this._osc('triangle', 1200 + r * 200, 1900, 0.08, 0.08, out); break;
       case 'rail': this._osc('sawtooth', 2400, 180, 0.35, 0.12, out); this._noise('highpass', 3000, 0.25, 0.12, out); this._osc('sine', 90, 40, 0.3, 0.3, out); break;
       case 'slash': this._noise('highpass', 2600, 0.1, 0.16, out, undefined, 1, 6000); break;
+      case 'fire': this._noise('lowpass', 900 + r * 300, 0.22, 0.12, out, undefined, 1, 300); break;
+      case 'gong': this._osc('sine', 196, 188, 1.4, 0.32, out); this._osc('sine', 412, 400, 1.0, 0.14, out); this._osc('triangle', 690, 660, 0.7, 0.06, out); this._noise('lowpass', 500, 0.15, 0.2, out); break;
       case 'mortar': this._osc('sine', 220, 70, 0.3, 0.35, out); this._noise('lowpass', 500, 0.2, 0.2, out); break;
       case 'zap': {
         const t = now;

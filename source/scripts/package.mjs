@@ -24,16 +24,26 @@ const paths = await packager({
   asar: true,
   overwrite: true,
   prune: true,
-  appVersion: '1.2.0',
-  buildVersion: '1.2.0-alpha',
+  appVersion: '1.3.0',
+  buildVersion: '1.3.0-alpha',
   appCopyright: 'The Shape Road',
   win32metadata: { CompanyName: 'The Shape Road', FileDescription: 'The Shape Road', ProductName: 'The Shape Road', InternalName: 'The Shape Road' },
   ignore: [/^\/src($|\/)/, /^\/scripts($|\/)/, /^\/node_modules($|\/)/, /^\/\.build-tmp/, /^\/\.claude/, /\.map$/],
 });
 
 const built = paths[0];
-fs.rmSync(gameDir, { recursive: true, force: true });
-fs.renameSync(built, gameDir);
+try {
+  fs.rmSync(gameDir, { recursive: true, force: true });
+  fs.renameSync(built, gameDir);
+} catch (e) {
+  if (e.code !== 'EPERM' && e.code !== 'EBUSY') throw e;
+  // The game is probably running from ../Game: keep the fresh build where it is instead.
+  console.error(`
+../Game is in use (close The Shape Road first). The new build was left at:
+  ${built}
+You can still publish it with: npm run release -- "${built}"`);
+  process.exit(1);
+}
 fs.rmSync(outTmp, { recursive: true, force: true });
 console.log('Packaged to', gameDir);
 
