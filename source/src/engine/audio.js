@@ -71,7 +71,9 @@ export class Audio {
       this.track = null;
     }
     if (!url) return;
-    const el = new Audio(url);
+    // a real <audio> element (this file's own class is also called Audio, so `new Audio()` would be the wrong one)
+    const el = document.createElement('audio');
+    el.src = url;
     el.loop = true;
     const g = this.ctx.createGain();
     g.gain.value = 0;

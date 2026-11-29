@@ -1,7 +1,16 @@
-export const VERSION = '1.5 alpha';
-export const VERSION_ID = '1.5.0-alpha';
+export const VERSION = '1.5.1 alpha';
+export const VERSION_ID = '1.5.1-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.5.1 alpha',
+    date: '2026-11-29',
+    title: 'Turn It Up',
+    notes: [
+      { tag: 'Fix', text: 'Magma Wastes and Clockwork Works maps now actually play their soundtracks instead of the generated music.' },
+      { tag: 'Fix', text: 'Those maps also show the map banner and the opening tip again when a match starts.' },
+    ],
+  },
   {
     version: '1.5 alpha',
     date: '2026-11-29',

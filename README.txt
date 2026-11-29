@@ -1,4 +1,4 @@
-THE SHAPE ROAD  -  v1.5 alpha
+THE SHAPE ROAD  -  v1.5.1 alpha
 ================================
 
 HOW TO PLAY

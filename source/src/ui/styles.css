@@ -347,7 +347,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 .changelog ul { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
 .changelog li { font-size: 14px; display: flex; gap: 8px; align-items: flex-start; }
 .cl-tag { font-weight: 900; font-size: 11px; border-radius: 6px; padding: 1px 6px; color: var(--ink); background: var(--green); flex-shrink: 0; margin-top: 2px; }
-.cl-tag.tech { background: #7fe8ff; } .cl-tag.known { background: var(--orange); } .cl-tag.change { background: #ffd24a; }
+.cl-tag.tech { background: #7fe8ff; } .cl-tag.known { background: var(--orange); } .cl-tag.change { background: #ffd24a; } .cl-tag.fix { background: #ff9a8a; }
 .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
 .ctrl { display: flex; gap: 10px; align-items: center; font-size: 14px; }
 kbd { font-family: var(--head); background: rgba(255,255,255,.12); border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 8px; padding: 2px 8px; min-width: 64px; text-align: center; font-size: 13px; }
