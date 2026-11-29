@@ -154,15 +154,15 @@ export const TOWERS = [
     ],
   },
   {
-    id: 'flak', name: 'Skyguard Flak', cat: 'defense', cost: 500, price: 650, r: 1.1, kind: 'flak',
-    desc: 'Anti-air specialist. Deals triple damage to flying enemies.',
-    base: { dmg: 8, cd: 0.6, range: 14, air: true, airMul: 3, splash: 1.5, proj: 'flak', pspd: 70 },
+    id: 'flak', name: 'Skyguard Flak', cat: 'defense', cost: 600, price: 800, r: 1.1, kind: 'flak',
+    desc: 'Anti-air specialist. Deals triple damage to flying enemies, but its shells only graze ground enemies (40% damage).',
+    base: { dmg: 8, cd: 0.6, range: 14, air: true, airMul: 3, groundMul: 0.4, splash: 1.5, proj: 'flak', pspd: 70 },
     ups: [
-      { name: 'Spinning Radar', cost: 350, set: { dmg: 12, range: 16 } },
-      { name: 'Quad Barrels', cost: 775, set: { cd: 0.45, detect: true } },
-      { name: 'Missile Pods', cost: 1550, set: { dmg: 18, multi: 2 } },
-      { name: 'Hardened Armor', cost: 2800, set: { dmg: 28, airMul: 4 } },
-      { name: 'Targeting Laser', cost: 5300, set: { dmg: 50, multi: 3, cd: 0.35 } },
+      { name: 'Spinning Radar', cost: 425, set: { dmg: 12, range: 16 } },
+      { name: 'Quad Barrels', cost: 925, set: { cd: 0.45, detect: true } },
+      { name: 'Missile Pods', cost: 1850, set: { dmg: 18, multi: 2 } },
+      { name: 'Hardened Armor', cost: 3350, set: { dmg: 28, airMul: 4 } },
+      { name: 'Targeting Laser', cost: 6400, set: { dmg: 50, multi: 3, cd: 0.35 } },
     ],
   },
   {
@@ -332,6 +332,11 @@ for (const t of TOWERS) {
 export const STARTERS = ['pellet', 'cannon', 'frost', 'golem', 'mill', 'drum'];
 export const TOWER_MAP = Object.fromEntries(TOWERS.map((t) => [t.id, t]));
 
+// Which model look a level shows. Towers whose level count was reshaped in 1.3.5 map onto their original visuals.
+export function visLevel(def, level) {
+  return def && def.vis ? def.vis[Math.min(level, def.vis.length - 1)] : level;
+}
+
 export function towerStats(def, level) {
   const s = { ...def.base };
   for (let i = 0; i < level && i < def.ups.length; i++) Object.assign(s, def.ups[i].set);
@@ -354,7 +359,7 @@ const LABELS = {
   rallyT: 'Rally Duration', abilityCd: 'Ability Cooldown', lucky: 'Lucky Chance',
   spin: 'Max Spin-up', spinT: 'Spin-up Time', arc: 'Arc', bounces: 'Ricochets', bounceR: 'Ricochet Range', width: 'Beam Width',
   crit: 'Crit Chance', hiddenMul: 'Vs Hidden', strikes: 'Bolts', stunCh: 'Stun Chance', pin: 'Pin', bigMul: 'Vs Big Foes',
-  slowDur: 'Slow Duration', hold: 'Hold',
+  slowDur: 'Slow Duration', hold: 'Hold', groundMul: 'Vs Ground',
 };
 
 export function fmtStat(k, v) {
@@ -363,7 +368,7 @@ export function fmtStat(k, v) {
   if (k === 'slow') return Math.round((1 - v) * 100) + '%';
   if (['ap', 'interest', 'discount', 'cleanse', 'strip', 'lucky'].includes(k)) return Math.round(v * 100) + '%';
   if (['bRate', 'bDmg', 'bRange', 'shatter', 'rally'].includes(k)) return '+' + Math.round((v - 1) * 100) + '%';
-  if (['airMul', 'shieldMul', 'ramp'].includes(k)) return 'x' + v;
+  if (['airMul', 'shieldMul', 'ramp', 'groundMul', 'bigMul', 'hiddenMul'].includes(k)) return 'x' + v;
   if (k === 'income' || k === 'cap' || k === 'bounty') return '$' + v;
   if (['stun', 'freeze', 'rallyT', 'abilityCd'].includes(k)) return v + 's';
   return String(v);

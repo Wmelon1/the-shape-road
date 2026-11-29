@@ -1,6 +1,7 @@
 // Menu screens: main menu, play setup, LAN, lobby, loadout, shop, bestiary, settings, changelog, results.
 import { h, clear, fmt, hex, toast, modal, tooltip, confirmBox } from './dom.js';
-import { TOWERS, TOWER_MAP, CATS, keyStats, upgradeChanges, towerStats, STARTERS } from '../data/towers.js';
+import { TOWERS, TOWER_MAP, CATS, keyStats, upgradeChanges, towerStats, STARTERS, towerDps } from '../data/towers.js';
+import { detectRow } from './hud.js';
 import { ENEMIES, MODE_THEMES } from '../data/enemies.js';
 import { MODES, MODE_ORDER, MODIFIERS } from '../data/modes.js';
 import { MAPS } from '../data/maps.js';
@@ -325,6 +326,8 @@ export function loadoutScreen(app, back) {
         r.addEventListener('input', () => { lvl = +r.value; render(); });
         return r;
       })()),
+      dpsBlock(def, lvl),
+      detectRow(def, lvl),
       h('div.ld-stats', keyStats(def, lvl).map(([k, v]) => h('div.st', h('span', k), h('b', v)))),
       h('div.ld-ups', def.ups.map((u, i) => h('div.ld-up' + (i < lvl ? '.on' : ''), { onclick: () => { lvl = i + 1; render(); } }, h('b', `Lv ${i + 1} · ${u.name}`), h('span', `$${fmt(u.cost)}`), h('div.ld-ch', upgradeChanges(def, i).join(' · '))))),
       def.ability ? h('div.ld-ability', `⚡ Ability: ${def.ability.name} (Lv ${def.ability.minLevel}+) — ${def.ability.desc}`) : null,
@@ -347,6 +350,23 @@ export function loadoutScreen(app, back) {
   };
   render();
   return el;
+}
+
+// DPS at a level next to max-level DPS, plus air/ground multipliers worth knowing before you buy.
+function dpsBlock(def, lvl) {
+  const max = def.ups.length;
+  const d = towerDps(def, lvl), dm = towerDps(def, max);
+  const s = towerStats(def, lvl);
+  const f = (v) => (v == null ? '—' : fmt(Math.round(v)));
+  const notes = [];
+  if (s.airMul && s.airMul !== 1) notes.push(`x${s.airMul} vs flying`);
+  if (s.groundMul) notes.push(`x${s.groundMul} vs ground`);
+  if (def.kind === 'beam') notes.push(`up to x${s.ramp} while locked on`);
+  if (def.kind === 'spinup') notes.push('at full spin');
+  return h('div.ld-dps',
+    h('div.dps-cell', h('span', lvl === max ? 'DPS (max level)' : `DPS at Lv ${lvl}`), h('b', d == null ? 'No damage' : f(d))),
+    lvl === max ? null : h('div.dps-cell', h('span', `DPS at max (Lv ${max})`), h('b', dm == null ? '—' : f(dm))),
+    notes.length ? h('div.dps-note', notes.join(' · ')) : null);
 }
 
 // ================================================================== SHOP
@@ -376,6 +396,8 @@ export function shopScreen(app, focus) {
         h('div.shop-detail',
           h('div.ld-name', def.name, h('span.ld-cat', { style: { background: CATS[def.cat].color } }, CATS[def.cat].name)),
           h('div.ld-desc', def.desc),
+          dpsBlock(def, 0),
+          detectRow(def, 0),
           h('div.ld-stats', keyStats(def, 0).map(([k, v]) => h('div.st', h('span', k), h('b', v)))),
           h('div.ld-max', `Max level ${def.ups.length}: ${def.ups[def.ups.length - 1].name}`),
           def.ability ? h('div.ld-ability', `⚡ ${def.ability.name}: ${def.ability.desc}`) : null,

@@ -1,7 +1,7 @@
 // Tower entity: targeting, all 25 attack behaviours, abilities, and cosmetic fire effects that
 // run identically on the host and on LAN clients (driven by fire events).
 import * as THREE from 'three';
-import { TOWER_MAP, towerStats, totalInvested } from '../data/towers.js';
+import { TOWER_MAP, towerStats, totalInvested, visLevel } from '../data/towers.js';
 import { buildTowerModel } from '../models/towers.js';
 import { animate, modelColors, G, disposeOwned } from '../engine/model.js';
 import { glow, toon } from '../engine/materials.js';
@@ -200,7 +200,9 @@ export class Tower {
   }
 
   k_flak(dt, s) {
-    const T = this.targets(this.range, s.multi || 1);
+    // anti-air first: flying enemies jump the queue, ground enemies fill any spare barrels
+    const all = this.targets(this.range, 40);
+    const T = [...all.filter((e) => e.flying), ...all.filter((e) => !e.flying)].slice(0, s.multi || 1);
     this.aim = T;
     if (this.cd > 0 || !T.length) return;
     this.cd = s.cd;
@@ -212,7 +214,7 @@ export class Tower {
       const dmg = this.dmg;
       m.later(delay, () => {
         const p = e.pos.clone();
-        m.aoe(p, s.splash, dmg, { src: this, airMul: s.airMul, air: true, ground: true, center: e });
+        m.aoe(p, s.splash, dmg, { src: this, airMul: s.airMul, groundMul: s.groundMul, air: true, ground: true, center: e });
       });
     });
     this._fired({ t: T.map((e) => e.id), d });
@@ -876,7 +878,7 @@ export class Tower {
     const k = this.def.kind;
     const get = (id) => m.enemyById.get(id);
     this.fire = 1;
-    const L = this.level;
+    const L = visLevel(this.def, this.level);
     this.lastFire = performance.now() / 1000;
     switch (k) {
       case 'bullet':

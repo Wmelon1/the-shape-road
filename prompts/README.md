@@ -11,6 +11,7 @@ They are kept verbatim (typos included) so the original intent can be reviewed l
 | 1.1.5 alpha: enemy remodel, calmer summons, bigger wave rewards | [1.1.5 alpha - enemy remodel, summons, economy.md](1.1.5%20alpha%20-%20enemy%20remodel,%20summons,%20economy.md) |
 | 1.2 alpha: hover info, detection display, auto-updater, GitHub | [1.2 alpha - hover info, detections, auto-updater.md](1.2%20alpha%20-%20hover%20info,%20detections,%20auto-updater.md) |
 | 1.3 alpha: 16 new towers | [1.3 alpha - 16 new towers.md](1.3%20alpha%20-%2016%20new%20towers.md) |
+| 1.3.5 alpha: level finetune, shop/loadout DPS + detection | [1.3.5 alpha - level finetune.md](1.3.5%20alpha%20-%20level%20finetune.md) |
 
 ## Standing design rules gathered from these prompts
 

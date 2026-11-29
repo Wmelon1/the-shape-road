@@ -5,7 +5,7 @@ import { INK, GOLD, WHITE, IRON, IRON_D, STEEL, WOOD, WOOD_D, TAU, R2D, rnd, aro
 export const T = {};
 
 // ============================================================ COMET ARCHER (offense)
-T.archer = (b, L) => {
+T.archer = (b, L, raw = L) => {
   const y = basePlat(b, 0x7fb8ff, 0.95, L);
   const BLU = 0x5a7ad8, BLU2 = 0x4a68c0, NAVY = 0x22306a, STAR = L >= 5 ? 0xfff0b0 : 0xbfe0ff, gold = L >= 6;
   const yaw = b.g([0, y, 0]);
@@ -62,6 +62,24 @@ T.archer = (b, L) => {
   const cape = b.g([0, 2.0 * 0.9, -0.36], [10, 0, 0], R.up);
   b.a(cape, 'swing', { ax: 'x', amp: 0.1, sp: 1.8 });
   b.p('box', NAVY, [0, -0.5, 0], [0.62, 1.0, 0.04], null, { parent: cape });
+  if (raw >= 6) {
+    for (const sd of [-1, 1]) {
+      const w = b.g([sd * 0.28, 1.95 * 0.9, -0.38], null, R.up);
+      b.a(w, 'flap', { ax: 'z', amp: 0.1, sp: 1.6, ph: sd > 0 ? 0 : Math.PI });
+      for (let k = 0; k < 4; k++) b.p('leaf', k % 2 ? 0xbfe0ff : 0xffffff, [sd * (0.35 + k * 0.12), 0.1 - k * 0.12, 0], [0.22, 0.75 - k * 0.1, 1], [0, 0, sd * (-70 + k * 14)], { parent: w, glow: k === 0 ? 1.4 : 0, shadow: false });
+    }
+    const fl = b.g([0, y + 3.0, 0]);
+    b.a(fl, 'spin', { sp: 1.1 });
+    const bird = b.g([1.5, 0, 0], [0, 180, 0], fl);
+    b.a(bird, 'bob', { amp: 0.15, sp: 2.4 });
+    b.p('sphere', 0xbfe0ff, [0, 0, 0], [0.22, 0.2, 0.42], null, { parent: bird, glow: 1.8, shadow: false });
+    b.p('cone', 0xffd24a, [0, 0, 0.28], [0.08, 0.16, 0.08], [90, 0, 0], { parent: bird, shadow: false });
+    for (const sd of [-1, 1]) {
+      const fw = b.g([sd * 0.12, 0.05, 0], null, bird);
+      b.a(fw, 'flap', { ax: 'z', amp: 0.5, sp: 7, ph: sd > 0 ? 0 : Math.PI });
+      b.p('leaf', 0xe8f6ff, [sd * 0.35, 0, 0], [0.25, 0.7, 1], [0, 0, sd * -90], { parent: fw, glow: 1.6, shadow: false });
+    }
+  }
   if (gold) {
     b.p('box', GOLD, [0, -1.0, 0.01], [0.64, 0.06, 0.05], null, { parent: cape, shadow: false });
     const cr = b.g([0, 0.62, 0], null, R.head);
@@ -213,7 +231,7 @@ T.storm = (b, L) => {
 };
 
 // ============================================================ BELLHAMMER PALADIN (defense)
-T.paladin = (b, L) => {
+T.paladin = (b, L, raw = L) => {
   const y = basePlat(b, 0xffd24a, 1.15, L);
   const SIL = 0xd8dce8, SIL2 = 0xb4b8c8, BLUE = 0x2f5fb8, BRONZE = 0xd9a441, gold = L >= 5;
   const yaw = b.g([0, y, 0]);
@@ -266,6 +284,13 @@ T.paladin = (b, L) => {
     b.a(halo, 'spin', { ax: 'z', sp: 0.6 });
     ring(b, 0xfff0b0, [0, 0, 0], 0.55, halo, { rot: [0, 0, 0], thin: true, th: 2, glow: 2 });
     around(6, (a) => b.p('box', 0xfff0b0, [Math.cos(a) * 0.66, Math.sin(a) * 0.66, 0], [0.04, 0.16, 0.02], [0, 0, a * R2D + 90], { parent: halo, glow: 2.2, shadow: false }));
+  }
+  if (raw >= 6) {
+    b.p('sphere', 0xfff0b0, [0, 0.1, 0], 0.45 * bs, null, { parent: bell, glow: 1.6, opacity: 0.35, shadow: false });
+    const rn = b.g([0, 0, 0], null, bell);
+    b.a(rn, 'spin', { ax: 'y', sp: 2.4 });
+    around(4, (a) => b.p('star4', 0xfff6d8, [Math.cos(a) * 0.62 * bs, 0, Math.sin(a) * 0.62 * bs], 0.12, null, { parent: rn, glow: 2.6, shadow: false }));
+    ring(b, 0xfff0b0, [0, 0, 0], 0.62 * bs, rn, { rot: [90, 0, 0], thin: true, th: 2, glow: 2 });
   }
   if (L >= 6) {
     for (const sd of [-1, 1]) {

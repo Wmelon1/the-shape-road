@@ -1,7 +1,19 @@
-export const VERSION = '1.3 alpha';
-export const VERSION_ID = '1.3.0-alpha';
+export const VERSION = '1.3.5 alpha';
+export const VERSION_ID = '1.3.5-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.3.5 alpha',
+    date: '2026-11-29',
+    title: 'Fine Tuning',
+    notes: [
+      { tag: 'Change', text: 'The 1.3 towers no longer all share 6 levels. Gatling Hive, Buzzsaw Thresher, Comet Archer and Bellhammer Paladin now have 7 levels, each with a new upgrade and look: Drone Escort, Chain Guard, Falcon Feathers and Sanctified Hammer.' },
+      { tag: 'Change', text: 'Storm Caller and Gloom Alchemist keep 6 levels. Skypiercer Silo, Solar Mirror Array, Kunai Shade, Cryo Battery and Tar Pitcher have 5. Nova Cannon, Thunder Gong and Harpoon Ballista have 4. Cinder Bellows and Chainbinder have 3 big upgrades. Costs were spread to match.' },
+      { tag: 'New', text: "Nova Cannon's capacitor rings now tumble around the charging sun, spinning faster as the shot builds." },
+      { tag: 'New', text: 'The Shop and Loadout show DPS at the previewed level and at max level, plus detection chips for Ground, Flying and Hidden and the level that unlocks each.' },
+      { tag: 'Change', text: 'Skyguard Flak is a true anti-air specialist: it shoots flying enemies first and deals only 40% damage to ground enemies. Placing, upgrading and unlocking it cost 20% more.' },
+    ],
+  },
   {
     version: '1.3 alpha',
     date: '2026-11-28',

@@ -6,7 +6,7 @@ import { World } from '../world/world.js';
 import { getMap, PATH_HALF, BOUNDS } from '../data/maps.js';
 import { MODES, genWave, hpScale, waveBonus, DEBUFFS } from '../data/modes.js';
 import { ENEMIES } from '../data/enemies.js';
-import { TOWER_MAP, totalInvested } from '../data/towers.js';
+import { TOWER_MAP, totalInvested, visLevel } from '../data/towers.js';
 import { Enemy } from './enemy.js';
 import { Tower } from './tower.js';
 import { FX, NullFX } from './fx.js';
@@ -442,7 +442,7 @@ export class Match {
       const rr = r + e.size * 0.45;
       const dx = e.pos.x - p.x, dz = e.pos.z - p.z;
       if (dx * dx + dz * dz > rr * rr) continue;
-      e.damage(dmg, { ap: o.ap, src: o.src, airMul: o.airMul });
+      e.damage(!e.flying && o.groundMul ? dmg * o.groundMul : dmg, { ap: o.ap, src: o.src, airMul: o.airMul });
       if (o.stun) e.applyStun(o.stun);
       if (o.burn) e.applyBurn(o.burn, o.burnDur || 2.5, o.src);
       n++;
@@ -538,7 +538,7 @@ export class Match {
     const tr = { id: this.nid(), x, z, hits: s.trapHits, dmg: s.trapDmg * tower.buff.dmg, ap: s.ap || 0, slow: s.slow, splash: s.splash, owner: tower, cd: 0, alive: true, style: tower.def.kind === 'tar' ? 'tar' : '' };
     this.traps.push(tr);
     tower.traps.push(tr);
-    this.broadcast({ e: 'trap+', id: tr.id, x: +x.toFixed(2), z: +z.toFixed(2), l: tower.level, s: tr.style });
+    this.broadcast({ e: 'trap+', id: tr.id, x: +x.toFixed(2), z: +z.toFixed(2), l: visLevel(tower.def, tower.level), s: tr.style });
   }
 
   _removeTrap(tr, broadcast = true) {

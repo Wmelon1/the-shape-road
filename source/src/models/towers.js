@@ -9,6 +9,7 @@ import { T as DEF } from './towers_defense.js';
 import { T as SUP } from './towers_support.js';
 import { T as V13T } from './towers_v13_turrets.js';
 import { T as V13H } from './towers_v13_humanoids.js';
+import { TOWER_MAP, visLevel } from '../data/towers.js';
 
 const T = { ...OFF, ...DEF, ...SUP, ...V13T, ...V13H };
 
@@ -16,7 +17,8 @@ export function buildTowerModel(id, L, opts = {}) {
   const root = new THREE.Group();
   const b = new Builder(root, { shadow: opts.shadow !== false });
   const fn = T[id] || T.pellet;
-  const refs = fn(b, L) || {};
+  // builders get the visual level plus the raw level (for looks added on reshaped level tracks)
+  const refs = fn(b, visLevel(TOWER_MAP[id], L), L) || {};
   root.userData.refs = refs;
   if (opts.merge !== false) mergeStatic(root, [refs.yaw, ...(refs.muzzles || [])]);
   return root;

@@ -19,7 +19,7 @@ const lamp = (b, parent, pos, col = 0xff3a3a, r = 1) => {
 };
 
 // ============================================================ GATLING HIVE (offense turret)
-T.hive = (b, L) => {
+T.hive = (b, L, raw = L) => {
   const y = baseMech(b, 0xffb020, 1.2, L);
   const AMB = 0xffb020, AMB2 = 0xd98a10, BLK = 0x2a2420, WAX = 0xffe08a, gold = L >= 6;
   // striped turntable
@@ -81,6 +81,21 @@ T.hive = (b, L) => {
       b.p('box', BLK, [0, 0, 0], [0.21, 0.05, 0.06], null, { parent: bee, shadow: false });
       b.p('sphere', 0xe8fbff, [0, 0.1, 0], [0.26, 0.03, 0.12], null, { parent: bee, opacity: 0.6, shadow: false });
     });
+  }
+  if (raw >= 6) {
+    const es = b.g([0, y + 0.7, 0]);
+    b.a(es, 'spin', { sp: -1.3 });
+    for (const sd of [-1, 1]) {
+      const d = b.g([sd * 1.7, 0, 0], [0, sd > 0 ? 180 : 0, 0], es);
+      b.a(d, 'bob', { amp: 0.1, sp: 4, ph: sd });
+      b.p('sphere', BLK, [0, 0, 0], [0.34, 0.28, 0.42], null, { parent: d, gloss: true });
+      for (let k = 0; k < 3; k++) b.p('box', AMB, [0, 0, -0.18 + k * 0.14], [0.36, 0.3, 0.05], null, { parent: d, shadow: false });
+      b.p('cone', IRON, [0, 0, -0.32], [0.1, 0.26, 0.1], [-90, 0, 0], { parent: d, gloss: true });
+      b.p('sphere', 0xff5a3a, [0, 0.05, 0.2], [0.14, 0.08, 0.06], null, { parent: d, glow: 2.4, shadow: false });
+      const wg = b.g([0, 0.16, 0], null, d);
+      b.a(wg, 'flap', { ax: 'z', amp: 0.35, sp: 24 });
+      b.p('sphere', 0xe8fbff, [0, 0, 0], [0.7, 0.03, 0.22], null, { parent: wg, opacity: 0.5, glow: 1.1, shadow: false });
+    }
   }
   if (gold) {
     const cr = b.g([0, 1.2, -0.1], null, yaw);
@@ -227,7 +242,7 @@ T.bellows = (b, L) => {
 };
 
 // ============================================================ BUZZSAW THRESHER (offense turret)
-T.thresher = (b, L) => {
+T.thresher = (b, L, raw = L) => {
   const y = baseMech(b, 0x8fbf3a, 1.2, L);
   const GRN = 0x5a9a3a, GRN2 = 0x467a2c, YEL = 0xffd24a, SAW = L >= 6 ? GOLD : L >= 3 ? 0x6a7488 : 0xa8b0c0;
   const yaw = b.g([0, y, 0]);
@@ -286,6 +301,17 @@ T.thresher = (b, L) => {
       b.p('blade', SAW, [0, 0, 0], [0.5, 0.95, 1.4], [0, 0, 90], { parent: sc, gloss: true });
     });
   }
+  if (raw >= 6) {
+    const cg = b.g([0, y + 0.25, 0]);
+    b.a(cg, 'spin', { sp: 2.6 });
+    ring(b, IRON_D, [0, 0, 0], 1.45, cg, { thin: true, th: 2.5 });
+    around(8, (a) => {
+      const ms = b.g([Math.cos(a) * 1.45, 0.02, Math.sin(a) * 1.45], [0, -a * R2D, 0], cg);
+      const sp2 = b.g([0, 0, 0], [0, 90, 0], ms);
+      b.a(sp2, 'spin', { ax: 'z', sp: 14 });
+      b.p('gear', 0xc8d0e0, [0, 0, 0], [0.38, 0.38, 0.2], null, { parent: sp2, gloss: true, shadow: false });
+    }, 0.2);
+  }
   if (L >= 6) goldTrim(b, y + 0.05, 0.95);
   lamp(b, yaw, [0, 1.25, -0.75], 0xffb347, 1.1);
   return { yaw, muzzles };
@@ -314,9 +340,13 @@ T.nova = (b, L) => {
   // capacitor rings spin faster as the charge builds
   const nr = L >= 2 ? 3 : 2;
   for (let k = 0; k < nr; k++) {
+    // tilted gimbal, then a tumble around an in-plane axis so the spin actually reads
     const rg = b.g([0, 0, -0.35], [k * 60, k * 40, 0], gun);
-    b.a(rg, 'charge', { ax: 'z', sp: k % 2 ? -2 : 2.4 });
-    ring(b, k === 2 ? GOLD : VIO2, [0, 0, 0], 0.62 * cs + k * 0.08, rg, { rot: [0, 0, 0], thin: true, th: 2.2, glow: 2 });
+    const sg = b.g([0, 0, 0], null, rg);
+    b.a(sg, 'charge', { ax: k % 2 ? 'x' : 'y', sp: k % 2 ? -3.2 : 3.8 });
+    const rr = 0.62 * cs + k * 0.08;
+    ring(b, k === 2 ? GOLD : VIO2, [0, 0, 0], rr, sg, { rot: [0, 0, 0], thin: true, th: 2.2, glow: 2 });
+    for (const sd of [-1, 1]) b.p('sphere', 0xffffff, [sd * rr, 0, 0], 0.07, null, { parent: sg, glow: 3, shadow: false });
   }
   // barrel
   b.p('cyl', CER, [0, 0, 0.6], [0.42, 1.3, 0.42], [90, 0, 0], { parent: gun, gloss: true });

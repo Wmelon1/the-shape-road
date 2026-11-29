@@ -6,7 +6,7 @@ crystal spirits. Play alone or with up to four friends over LAN.
 
 ![Gameplay](docs/screenshots/gameplay.jpg)
 
-> Current version: **1.3 alpha**. Windows 10/11, 64-bit. Rendered on the GPU with three.js inside Electron.
+> Current version: **1.3.5 alpha**. Windows 10/11, 64-bit. Rendered on the GPU with three.js inside Electron.
 
 ## Download
 
@@ -16,7 +16,7 @@ crystal spirits. Play alone or with up to four friends over LAN.
 
 ## Features
 
-- **41 unique towers** in three roles: Offense, Defense and Support. Version 1.3 added 16 more, including a Gatling Hive, a Nova Cannon, a Storm Caller and a Chainbinder. Bring up to six per match, and upgrade each tower up to 7 times; every level visibly changes the model.
+- **41 unique towers** in three roles: Offense, Defense and Support. Version 1.3 added 16 more, including a Gatling Hive, a Nova Cannon, a Storm Caller and a Chainbinder. Bring up to six per match. Towers have 3 to 7 upgrade levels, and every level visibly changes the model. The Shop and Loadout show each tower's DPS and detection before you buy.
 - **Orb Folk, turrets and entities**: humanoid towers are floating, disconnected glossy orbs with big expressive eyes. The rest are machines or living creatures such as a storm jellyfish, a frost wisp and a bramble beast. Bosses and minibosses can't be stunned, so plan for them.
 - **62 enemies across four themed families**:
   - Meadow Sprites (Easy)
