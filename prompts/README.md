@@ -12,6 +12,7 @@ They are kept verbatim (typos included) so the original intent can be reviewed l
 | 1.2 alpha: hover info, detection display, auto-updater, GitHub | [1.2 alpha - hover info, detections, auto-updater.md](1.2%20alpha%20-%20hover%20info,%20detections,%20auto-updater.md) |
 | 1.3 alpha: 16 new towers | [1.3 alpha - 16 new towers.md](1.3%20alpha%20-%2016%20new%20towers.md) |
 | 1.3.5 alpha: level finetune, shop/loadout DPS + detection | [1.3.5 alpha - level finetune.md](1.3.5%20alpha%20-%20level%20finetune.md) |
+| 1.3.6 alpha: Gravity Monk push halved, Solar Mirror Array buff | [1.3.6 alpha - gravity push, mirror buff.md](1.3.6%20alpha%20-%20gravity%20push,%20mirror%20buff.md) |
 
 ## Standing design rules gathered from these prompts
 

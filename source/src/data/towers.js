@@ -191,12 +191,12 @@ export const TOWERS = [
   {
     id: 'gravity', name: 'Gravity Monk', cat: 'defense', cost: 650, price: 1100, r: 1.1, kind: 'gravity', limit: 1,
     desc: 'A meditating void monk whose dark orb drags enemies backwards along the road. Ability (Lv3): Singularity.',
-    base: { dmg: 10, cd: 6.5, range: 9, push: 6, multi: 8, air: true },
+    base: { dmg: 10, cd: 6.5, range: 9, push: 3, multi: 8, air: true },
     ability: { id: 'singularity', name: 'Singularity', cd: 45, minLevel: 3, desc: 'Hold every enemy in range in place for 3s. Bosses are heavily slowed instead.' },
     ups: [
-      { name: 'Outer Ring', cost: 500, set: { push: 8, range: 10 } },
+      { name: 'Outer Ring', cost: 500, set: { push: 4, range: 10 } },
       { name: 'Accretion Disk', cost: 1000, set: { cd: 5.5, dmg: 25 } },
-      { name: 'Event Spikes', cost: 1900, set: { push: 10, cd: 4.75 } },
+      { name: 'Event Spikes', cost: 1900, set: { push: 5, cd: 4.75 } },
       { name: 'Horizon Halo', cost: 3500, set: { range: 12, multi: 14, dmg: 60, cd: 4 } },
     ],
   },

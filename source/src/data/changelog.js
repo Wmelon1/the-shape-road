@@ -1,7 +1,16 @@
-export const VERSION = '1.3.5 alpha';
-export const VERSION_ID = '1.3.5-alpha';
+export const VERSION = '1.3.6 alpha';
+export const VERSION_ID = '1.3.6-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.3.6 alpha',
+    date: '2026-11-29',
+    title: 'Sun and Gravity',
+    notes: [
+      { tag: 'Change', text: 'Gravity Monk pulls enemies back half as far: 3 at base, 4 with Outer Ring and 5 with Event Spikes (was 6, 8 and 10).' },
+      { tag: 'Change', text: 'Solar Mirror Array burns hotter at every level: beam damage is up about 60% and Sunfire Lens burns harder. Costs are unchanged.' },
+    ],
+  },
   {
     version: '1.3.5 alpha',
     date: '2026-11-29',

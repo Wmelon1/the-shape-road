@@ -71,14 +71,14 @@ export const TOWERS_V13 = [
   {
     id: 'mirror', name: 'Solar Mirror Array', cat: 'offense', cost: 550, price: 1100, r: 1.3, kind: 'sweep',
     desc: 'A dish of golden mirrors that focuses sunlight into a searing beam, burning everything along its line.',
-    base: { dmg: 2.4, cd: 0.2, range: 14, width: 1.0, air: true },
+    base: { dmg: 3.8, cd: 0.2, range: 14, width: 1.0, air: true },
     vis: [0, 2, 3, 4, 5, 6],
     ups: [
-      { name: 'Wider Dish', cost: 1075, set: { dmg: 3.6, width: 1.4, range: 16 } },
-      { name: 'Prism Collector', cost: 1300, set: { dmg: 5.5, ap: 0.3 } },
-      { name: 'Sunfire Lens', cost: 2250, set: { dmg: 8.5, burn: 6 } },
-      { name: 'Solar Flare', cost: 3700, set: { dmg: 14, width: 1.8 } },
-      { name: 'Heliostat Crown', cost: 5600, set: { dmg: 24, range: 20, detect: true } },
+      { name: 'Wider Dish', cost: 1075, set: { dmg: 5.8, width: 1.4, range: 16 } },
+      { name: 'Prism Collector', cost: 1300, set: { dmg: 9, ap: 0.3 } },
+      { name: 'Sunfire Lens', cost: 2250, set: { dmg: 14, burn: 10 } },
+      { name: 'Solar Flare', cost: 3700, set: { dmg: 22, width: 1.8 } },
+      { name: 'Heliostat Crown', cost: 5600, set: { dmg: 38, range: 20, detect: true } },
     ],
   },
   // ------------------------------------------------------------------ offense humanoids
