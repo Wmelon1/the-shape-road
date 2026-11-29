@@ -488,7 +488,7 @@ export class App {
   myLoadout() {
     if (this.coop) {
       const p = this.session.players.find((x) => x.id === this.session.myId);
-      return ((p && p.loadout) || profile.loadout).filter((id) => TOWER_MAP[id]).slice(0, 6);
+      return ((p && p.loadout) || profile.loadout).filter((id) => TOWER_MAP[id] && !TOWER_MAP[id].archived).slice(0, 6);
     }
     return profile.loadout.slice(0, 6);
   }

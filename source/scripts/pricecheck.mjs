@@ -1,6 +1,6 @@
 // Tower value report: effective DPS per dollar invested at base, mid and max level.
 // "Effective" DPS multiplies raw DPS by how many enemies each attack realistically hits.
-import { TOWERS, towerStats, towerDps, totalInvested } from '../src/data/towers.js';
+import { TOWERS, towerStats, towerDpsTotal as towerDps, totalInvested } from '../src/data/towers.js';
 
 const AREA = (def, s) => {
   switch (def.kind) {

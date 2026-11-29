@@ -1,6 +1,6 @@
 // In-match HUD: wave/lives/cash bar, boss bar, tower hotbar, tower inspector, banners, feed, cursors.
 import { h, clear, fmt, hex, tooltip } from './dom.js';
-import { TOWER_MAP, CATS, upgradeChanges, keyStats, towerStats, fmtStat, statLabel, towerDps, towerDetection, detectionGains, detectionUnlocks } from '../data/towers.js';
+import { TOWER_MAP, CATS, upgradeChanges, keyStats, towerStats, fmtStat, statLabel, towerDps, dpsNote, towerDetection, detectionGains, detectionUnlocks } from '../data/towers.js';
 import { ENEMIES } from '../data/enemies.js';
 import { DEBUFFS, MODES } from '../data/modes.js';
 import { towerIcon } from './icons.js';
@@ -137,7 +137,7 @@ export class HUD {
         dpsNow !== null ? (() => {
           const next = towerDps(def, t.level + 1, dBuff);
           const pct = dpsNow > 0 ? Math.round((next / dpsNow - 1) * 100) : 0;
-          return h('div.up-dps', h('span', 'DPS'), h('b', fmtDps(dpsNow)), h('i', '→'), h('b.next', fmtDps(next)), pct ? h('em' + (pct < 0 ? '.neg' : ''), (pct > 0 ? '+' : '') + pct + '%') : null);
+          return h('div.up-dps', { title: dpsNote(def, t.level + 1) || 'Damage per second to one enemy' }, h('span', 'DPS'), h('b', fmtDps(dpsNow)), h('i', '→'), h('b.next', fmtDps(next)), pct ? h('em' + (pct < 0 ? '.neg' : ''), (pct > 0 ? '+' : '') + pct + '%') : null);
         })() : null,
         (() => {
           const gains = detectionGains(def, t.level);

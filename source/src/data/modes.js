@@ -96,11 +96,12 @@ function endlessPool(w) {
   return out;
 }
 
+// 1.4 doubled the final bosses' base HP; Endless keeps its old curve by halving these.
 const ENDLESS_BOSSES = [
-  { id: 'thornhorn', mul: 4 },
-  { id: 'chronarch', mul: 1 },
-  { id: 'vulkaros', mul: 0.55 },
-  { id: 'aeon', mul: 0.4 },
+  { id: 'thornhorn', mul: 2 },
+  { id: 'chronarch', mul: 0.5 },
+  { id: 'vulkaros', mul: 0.275 },
+  { id: 'aeon', mul: 0.2 },
 ];
 const ENDLESS_MINIS = ['grandbloblet', 'briarbrute', 'grandgear', 'mainspring', 'ironclad', 'hydra', 'weeping', 'pharaoh'];
 

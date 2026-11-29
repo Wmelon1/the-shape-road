@@ -1,7 +1,29 @@
-export const VERSION = '1.3.6 alpha';
-export const VERSION_ID = '1.3.6-alpha';
+export const VERSION = '1.4 alpha';
+export const VERSION_ID = '1.4.0-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.4 alpha',
+    date: '2026-11-29',
+    title: 'Balance Overhaul',
+    notes: [
+      { tag: 'Change', text: 'Final bosses have double HP: the Thornhorn King, Chronarch, Vulkaros and Aeon. Endless keeps its old boss strength.' },
+      { tag: 'Change', text: 'Vulkaros now walks at under half his old speed, speeds up less in phase 2 and hardens less often. Expect a long final fight, but a strong defense can bring him down.' },
+      { tag: 'Change', text: 'The Gatewardens of Dawn and Dusk have double HP, and the Weeping Statue moves twice as fast.' },
+      { tag: 'Change', text: 'Normal is tougher: Clockwork Brigade enemies have 12% more HP.' },
+      { tag: 'Change', text: 'Catastrophic is tougher: Ancient Ruins enemies have about 19% more HP, and Sphinxlings, Temple Hounds, Gilded Scarabs, Veiled Specters and Glyph Wisps move faster.' },
+      { tag: 'Change', text: 'Upgrade costs: early upgrades are much cheaper and later ones steeper. Fully upgrading a tower costs about the same as before.' },
+      { tag: 'Change', text: 'Placement costs re-ranked by measured strength. Solar Mirror Array, Nova Cannon, Tar Pitcher and Starfall Sage cost more to place; weaker towers cost a little less.' },
+      { tag: 'Change', text: "DPS now means the damage one enemy takes per second, with a short note for extra targets, splash, bounces or pierce. It used to add up every target, so some towers showed up to 12x their real DPS." },
+      { tag: 'New', text: "The Play and Loadout screens warn you when your loadout can't hit flying enemies or detect hidden ones." },
+      { tag: 'Change', text: 'Comet Archer and Storm Caller detect hidden enemies from level 1.' },
+      { tag: 'Change', text: 'Buffs: Hex Breaker hits harder, curses faster and its shatter goes up to +40%. Chainbinder chains faster with real damage and shatters earlier. Thorn Warden walls have double HP, regrow faster and go up to 3 walls.' },
+      { tag: 'Change', text: "Nerfs: Solar Mirror Array's top two levels deal 12% less damage. Harvester Mill limit is now 6 (was 8)." },
+      { tag: 'Change', text: "Shape Vault and Clover Idol are archived: Harvester Mill did their job far better. They're listed in a greyed-out Archived section of the Shop and Loadout and can't be bought or equipped. If you own them, you keep them." },
+      { tag: 'Change', text: 'Map stars now match how hard each map measured in bot testing. Hilltop Spiral and Sunpetal Ridge are the easiest, Petal Crossing and Old Grove Gauntlet the hardest. Shard rewards follow the new stars.' },
+      { tag: 'Tech', text: 'This update was tuned with about 2,000 bot games across every mode, map and tower.' },
+    ],
+  },
   {
     version: '1.3.6 alpha',
     date: '2026-11-29',

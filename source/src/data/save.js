@@ -56,7 +56,7 @@ function load() {
   if (!p || typeof p !== 'object') return f;
   const out = { ...f, ...p, settings: { ...f.settings, ...(p.settings || {}) }, stats: { ...f.stats, ...(p.stats || {}) } };
   out.owned = [...new Set([...(out.owned || []), ...STARTERS])].filter((id) => TOWER_MAP[id]);
-  out.loadout = (out.loadout || []).filter((id) => out.owned.includes(id)).slice(0, 6);
+  out.loadout = (out.loadout || []).filter((id) => out.owned.includes(id) && !TOWER_MAP[id].archived).slice(0, 6);
   return out;
 }
 
@@ -123,7 +123,7 @@ export function ensureQuests() {
 
 export function dailyDeal() {
   const r = rng(hashStr(today() + 'deal'));
-  const pool = TOWERS.filter((t) => t.price > 0 && !profile.owned.includes(t.id));
+  const pool = TOWERS.filter((t) => t.price > 0 && !t.archived && !profile.owned.includes(t.id));
   if (!pool.length) return null;
   return { id: pool[Math.floor(r() * pool.length)].id, off: 0.3 };
 }
@@ -137,7 +137,7 @@ export function priceOf(id) {
 
 export function buyTower(id) {
   const p = priceOf(id);
-  if (profile.owned.includes(id) || profile.shards < p) return false;
+  if (TOWER_MAP[id].archived || profile.owned.includes(id) || profile.shards < p) return false;
   profile.shards -= p;
   profile.owned.push(id);
   save();

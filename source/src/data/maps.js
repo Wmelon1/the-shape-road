@@ -10,7 +10,7 @@ export const MAPS = [
     name: 'Verdant Meadow',
     desc: 'A gentle, winding road through soft spring fields. Perfect for learning the ropes.',
     sky: 'day',
-    tier: 1,
+    tier: 3,
     paths: [
       [[-50, -18], [-30, -18], [-19, -9], [-22, 6], [-10, 17], [6, 15], [11, 2], [5, -13], [19, -21], [32, -12], [31, 4], [38, 14]],
     ],
@@ -24,7 +24,7 @@ export const MAPS = [
     name: 'Twin Brook',
     desc: 'Two roads cut across a babbling brook and join before the Core. Watch both flanks.',
     sky: 'day',
-    tier: 2,
+    tier: 4,
     paths: [
       [[-50, -23], [-31, -23], [-24, -12], [-11, -11], [1, -3], [14, 0], [26, 2], [37, 0]],
       [[-50, 23], [-31, 23], [-23, 12], [-9, 12], [2, 5], [14, 0], [26, 2], [37, 0]],
@@ -39,7 +39,7 @@ export const MAPS = [
     name: 'Windmill Hollow',
     desc: 'A tight zig-zag valley overlooked by an old windmill. Splash damage shines here.',
     sky: 'golden',
-    tier: 2,
+    tier: 3,
     paths: [
       [[-50, 0], [-35, 0], [-31, -19], [-19, -22], [-14, 17], [-2, 20], [2, -18], [14, -21], [18, 16], [30, 19], [33, 2], [40, 0]],
     ],
@@ -53,7 +53,7 @@ export const MAPS = [
     name: 'Clover Loop',
     desc: 'The road curls around a clover-covered hill before ending in the very middle.',
     sky: 'day',
-    tier: 3,
+    tier: 2,
     paths: [
       [[-50, 11], [-31, 11], [-22, 21], [0, 25], [20, 19], [27, 1], [19, -18], [0, -23], [-18, -17], [-21, 0], [-11, 9], [2, 7], [6, -2]],
     ],
@@ -67,7 +67,7 @@ export const MAPS = [
     name: 'Petal Crossing',
     desc: 'Two flower-lined roads cross in an X. Towers in the middle cover both.',
     sky: 'morning',
-    tier: 3,
+    tier: 5,
     paths: [
       [[-50, -22], [-30, -21], [-16, -9], [0, 6], [14, 14], [27, 10], [36, 2], [40, 0]],
       [[-50, 22], [-30, 21], [-16, 9], [0, -6], [14, -14], [27, -10], [36, -2], [40, 0]],
@@ -82,7 +82,7 @@ export const MAPS = [
     name: 'Lakeside Bend',
     desc: 'The road wraps a bright blue lake. Long range towers on the shore reach far.',
     sky: 'day',
-    tier: 3,
+    tier: 4,
     paths: [
       [[-50, -20], [-26, -21], [-6, -19], [14, -18], [27, -8], [28, 7], [16, 18], [-4, 20], [-22, 17], [-35, 12]],
     ],
@@ -96,7 +96,7 @@ export const MAPS = [
     name: 'Hilltop Spiral',
     desc: 'A long spiral road climbs to the hilltop Core. Enemies stay in range for ages.',
     sky: 'day',
-    tier: 4,
+    tier: 1,
     paths: [
       [[-50, -25], [-20, -26], [10, -25], [31, -19], [37, 0], [31, 19], [8, 25], [-18, 23], [-31, 11], [-29, -8], [-13, -15], [8, -13], [19, 0], [11, 11], [-6, 11], [-11, 1], [-3, -3]],
     ],
@@ -110,7 +110,7 @@ export const MAPS = [
     name: 'Foxglove Fork',
     desc: 'Two roads merge into one long stretch. Defend the fork or the final run.',
     sky: 'golden',
-    tier: 4,
+    tier: 2,
     paths: [
       [[-50, -21], [-31, -15], [-21, -3], [-7, 0], [8, -7], [18, -19], [30, -17], [35, 0], [27, 12], [37, 21], [44, 21]],
       [[-50, 21], [-31, 15], [-21, 3], [-7, 0], [8, -7], [18, -19], [30, -17], [35, 0], [27, 12], [37, 21], [44, 21]],
@@ -125,7 +125,7 @@ export const MAPS = [
     name: 'Sunpetal Ridge',
     desc: 'A huge serpentine road across sunflower terraces. Lots of time, lots of enemies.',
     sky: 'golden',
-    tier: 4,
+    tier: 1,
     paths: [
       [[-50, -22], [30, -22], [39, -14], [30, -6], [-30, -6], [-39, 2], [-30, 10], [30, 10], [39, 18], [30, 25], [-8, 25]],
     ],

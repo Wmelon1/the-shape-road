@@ -158,6 +158,7 @@ export class Match {
   // ---------------------------------------------------------------- placement
   canPlace(defId, x, z, pid) {
     const def = TOWER_MAP[defId];
+    if (!def || def.archived) return { ok: false, reason: 'Archived tower', cost: 0 };
     if (!def) return { ok: false, reason: 'Unknown tower' };
     if (this.over) return { ok: false, reason: 'Match over' };
     if (this.noSupport && def.cat === 'support') return { ok: false, reason: 'Support disabled (modifier)' };

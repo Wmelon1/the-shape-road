@@ -1,6 +1,6 @@
 // Menu screens: main menu, play setup, LAN, lobby, loadout, shop, bestiary, settings, changelog, results.
 import { h, clear, fmt, hex, toast, modal, tooltip, confirmBox } from './dom.js';
-import { TOWERS, TOWER_MAP, CATS, keyStats, upgradeChanges, towerStats, STARTERS, towerDps } from '../data/towers.js';
+import { TOWERS, TOWER_MAP, CATS, keyStats, upgradeChanges, towerStats, STARTERS, towerDps, dpsNote, loadoutGaps } from '../data/towers.js';
 import { detectRow } from './hud.js';
 import { ENEMIES, MODE_THEMES } from '../data/enemies.js';
 import { MODES, MODE_ORDER, MODIFIERS } from '../data/modes.js';
@@ -181,6 +181,7 @@ export function playScreen(app, { lobbyEdit = false, onDone } = {}) {
           h('div.pf-col', h('div.section-title', '3 · Challenge modifiers (optional)'), mods),
           h('div.pf-col.right',
             h('div.section-title', 'Your loadout'), lo,
+            loadoutGaps(profile.loadout).map((w) => h('div.lo-warn', '⚠ ' + w)),
             h('div.sel-summary', h('b', MODES[st.mode].name), ' on ', h('b', sel.name), h('div.mult', `Shard multiplier ×${mult}`)),
             go
           )
@@ -306,14 +307,14 @@ export function loadoutScreen(app, back) {
     }));
     const grid = h('div.lo-grid', Object.keys(CATS).map((c) => h('div.lo-cat',
       h('div.cat-title', { style: { color: CATS[c].color } }, CATS[c].name, h('small', CATS[c].desc)),
-      h('div.lo-cards', TOWERS.filter((t) => t.cat === c).map((t) => {
+      h('div.lo-cards', TOWERS.filter((t) => t.cat === c && !t.archived).map((t) => {
         const owned = profile.owned.includes(t.id);
         const eq = profile.loadout.includes(t.id);
         const card = h('button.tcard' + (owned ? '' : '.locked') + (eq ? '.eq' : '') + (sel === t.id ? '.sel' : ''), { style: { '--cat': CATS[c].color }, onclick: () => { sel = t.id; lvl = 0; render(); }, ondblclick: () => toggle(t.id) },
           h('img', { src: towerIcon(t.id) }), h('div.tc-name', t.name), owned ? (eq ? h('div.tc-eq', 'Equipped') : null) : h('div.tc-lock', '🔒 ' + priceOf(t.id) + '◆'));
         return card;
       }))
-    )));
+    )), archivedSection((id) => { sel = id; lvl = 0; render(); }, sel));
     const def = TOWER_MAP[sel];
     const owned = profile.owned.includes(sel);
     const eq = profile.loadout.includes(sel);
@@ -332,14 +333,17 @@ export function loadoutScreen(app, back) {
       h('div.ld-ups', def.ups.map((u, i) => h('div.ld-up' + (i < lvl ? '.on' : ''), { onclick: () => { lvl = i + 1; render(); } }, h('b', `Lv ${i + 1} · ${u.name}`), h('span', `$${fmt(u.cost)}`), h('div.ld-ch', upgradeChanges(def, i).join(' · '))))),
       def.ability ? h('div.ld-ability', `⚡ Ability: ${def.ability.name} (Lv ${def.ability.minLevel}+) — ${def.ability.desc}`) : null,
       h('div.ld-cost', `Placement cost $${def.cost}` + (def.limit ? ` · Limit ${def.limit} per player` : '')),
-      owned
+      def.archived
+        ? h('div.archived-note', '🗄 Archived: ' + def.archived + ' It can no longer be equipped.')
+        : owned
         ? h('button.btn.big' + (eq ? '.warn' : '.go') + (!eq && profile.loadout.length >= 6 ? '.disabled' : ''), { onclick: () => toggle(sel) }, eq ? 'Unequip' : profile.loadout.length >= 6 ? 'Loadout full (6/6)' : 'Equip')
         : h('button.btn.big.go', { onclick: () => app.showShop(sel) }, `Unlock in Shop · ${priceOf(sel)}◆`)
     );
-    el.append(topBar(app, `Loadout ${profile.loadout.length}/6`, () => (back ? back() : app.showMenu())), h('div.lo-body', h('div.lo-left', slots, grid), h('div.lo-stage'), detail));
+    const gaps = loadoutGaps(profile.loadout).map((w) => h('div.lo-warn', '⚠ ' + w));
+    el.append(topBar(app, `Loadout ${profile.loadout.length}/6`, () => (back ? back() : app.showMenu())), h('div.lo-body', h('div.lo-left', slots, gaps, grid), h('div.lo-stage'), detail));
   };
   const toggle = (id) => {
-    if (!profile.owned.includes(id)) return;
+    if (!profile.owned.includes(id) || TOWER_MAP[id].archived) return;
     if (profile.loadout.includes(id)) profile.loadout = profile.loadout.filter((x) => x !== id);
     else if (profile.loadout.length < 6) profile.loadout.push(id);
     else return toast('Your loadout is full. Remove a tower first.', 'warn');
@@ -356,17 +360,23 @@ export function loadoutScreen(app, back) {
 function dpsBlock(def, lvl) {
   const max = def.ups.length;
   const d = towerDps(def, lvl), dm = towerDps(def, max);
-  const s = towerStats(def, lvl);
+  if (d == null && dm == null) return null; // supports and other non-attackers
   const f = (v) => (v == null ? '—' : fmt(Math.round(v)));
-  const notes = [];
-  if (s.airMul && s.airMul !== 1) notes.push(`x${s.airMul} vs flying`);
-  if (s.groundMul) notes.push(`x${s.groundMul} vs ground`);
-  if (def.kind === 'beam') notes.push(`up to x${s.ramp} while locked on`);
-  if (def.kind === 'spinup') notes.push('at full spin');
+  const note = dpsNote(def, lvl);
   return h('div.ld-dps',
     h('div.dps-cell', h('span', lvl === max ? 'DPS (max level)' : `DPS at Lv ${lvl}`), h('b', d == null ? 'No damage' : f(d))),
     lvl === max ? null : h('div.dps-cell', h('span', `DPS at max (Lv ${max})`), h('b', dm == null ? '—' : f(dm))),
-    notes.length ? h('div.dps-note', notes.join(' · ')) : null);
+    h('div.dps-note', 'Damage per second to one enemy' + (note ? ' · ' + note : '')));
+}
+
+// Greyed-out list of archived towers (shop and loadout), still selectable to read about them.
+function archivedSection(pick, sel) {
+  const list = TOWERS.filter((t) => t.archived);
+  if (!list.length) return null;
+  return h('div.archived-sec',
+    h('div.cat-title', 'Archived', h('small', 'Retired towers. Not sold and not usable in matches.')),
+    h('div.lo-cards', list.map((t) => h('button.tcard.archived' + (sel === t.id ? '.sel' : ''), { onclick: () => pick(t.id) },
+      h('img', { src: towerIcon(t.id) }), h('div.tc-name', t.name), h('div.tc-lock', 'Archived')))));
 }
 
 // ================================================================== SHOP
@@ -380,7 +390,7 @@ export function shopScreen(app, focus) {
     app.showcaseTower(sel, def.ups.length);
     const owned = profile.owned.includes(sel);
     const price = priceOf(sel);
-    const cards = h('div.shop-grid', TOWERS.filter((t) => t.price > 0).sort((a, b) => a.price - b.price).map((t) => {
+    const cards = h('div.shop-grid', TOWERS.filter((t) => t.price > 0 && !t.archived).sort((a, b) => a.price - b.price).map((t) => {
       const o = profile.owned.includes(t.id);
       const isDeal = deal && deal.id === t.id;
       return h('button.scard' + (o ? '.owned' : '') + (sel === t.id ? '.sel' : '') + (isDeal ? '.deal' : ''), { style: { '--cat': CATS[t.cat].color }, onclick: () => { sel = t.id; render(); } },
@@ -391,7 +401,7 @@ export function shopScreen(app, focus) {
     el.append(
       topBar(app, 'Shop', () => app.showMenu()),
       h('div.shop-body',
-        h('div.shop-left', h('div.shop-hint', 'Earn Shards ◆ by playing matches, clearing waves, completing daily quests and leveling up.'), cards),
+        h('div.shop-left', h('div.shop-hint', 'Earn Shards ◆ by playing matches, clearing waves, completing daily quests and leveling up.'), cards, archivedSection((id) => { sel = id; render(); }, sel)),
         h('div.shop-stage'),
         h('div.shop-detail',
           h('div.ld-name', def.name, h('span.ld-cat', { style: { background: CATS[def.cat].color } }, CATS[def.cat].name)),
@@ -401,6 +411,7 @@ export function shopScreen(app, focus) {
           h('div.ld-stats', keyStats(def, 0).map(([k, v]) => h('div.st', h('span', k), h('b', v)))),
           h('div.ld-max', `Max level ${def.ups.length}: ${def.ups[def.ups.length - 1].name}`),
           def.ability ? h('div.ld-ability', `⚡ ${def.ability.name}: ${def.ability.desc}`) : null,
+          def.archived ? h('div.archived-note', '🗄 Archived: ' + def.archived + ' It is no longer sold.') :
           owned ? h('div.owned-big', '✔ You own this tower') :
             h('button.btn.big.go' + (profile.shards >= price ? '' : '.disabled'), { onclick: () => {
               if (profile.shards < price) return toast('Not enough Shards', 'warn');

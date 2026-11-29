@@ -13,6 +13,7 @@ They are kept verbatim (typos included) so the original intent can be reviewed l
 | 1.3 alpha: 16 new towers | [1.3 alpha - 16 new towers.md](1.3%20alpha%20-%2016%20new%20towers.md) |
 | 1.3.5 alpha: level finetune, shop/loadout DPS + detection | [1.3.5 alpha - level finetune.md](1.3.5%20alpha%20-%20level%20finetune.md) |
 | 1.3.6 alpha: Gravity Monk push halved, Solar Mirror Array buff | [1.3.6 alpha - gravity push, mirror buff.md](1.3.6%20alpha%20-%20gravity%20push,%20mirror%20buff.md) |
+| 1.4 alpha: balance overhaul (bot review, bosses, economy, DPS display) | [1.4 alpha - balance overhaul.md](1.4%20alpha%20-%20balance%20overhaul.md) |
 
 ## Standing design rules gathered from these prompts
 

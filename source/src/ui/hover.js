@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { h, clear, fmt, hex } from './dom.js';
 import { TIME } from '../engine/materials.js';
-import { TOWER_MAP, CATS, towerDps, towerDetection, detectionGains } from '../data/towers.js';
+import { TOWER_MAP, CATS, towerDps, dpsNote, towerDetection, detectionGains } from '../data/towers.js';
 import { ENEMIES, MODE_THEMES } from '../data/enemies.js';
 import { towerIcon, enemyIcon } from './icons.js';
 import { detectRow } from './hud.js';
@@ -239,7 +239,7 @@ export class HoverInfo {
     const dps = towerDps(def, t.level, { dmg: t.buff.dmg, rate: t.buff.rate * (m.rateMul || 1) });
     const det = towerDetection(def, t.level, !!t.buff.detect);
     const grid = [];
-    if (dps !== null) grid.push(h('div', h('span', 'DPS'), h('b.dps', dps >= 100 ? fmt(dps) : dps.toFixed(1))));
+    if (dps !== null) grid.push(h('div', { title: dpsNote(def, t.level) || 'Damage per second to one enemy' }, h('span', 'DPS'), h('b.dps', dps >= 100 ? fmt(dps) : dps.toFixed(1))));
     if (t.st.range) grid.push(h('div', h('span', 'Range'), h('b', t.range.toFixed(1))));
     if (det.attacks && !['frost', 'slam', 'trap', 'wall'].includes(def.kind)) grid.push(h('div', h('span', 'Target'), h('b', TARGET_LABEL[t.targetMode] || t.targetMode)));
     grid.push(h('div', h('span', 'Kills'), h('b', fmt(t.kills))));

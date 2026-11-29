@@ -16,13 +16,13 @@ export const TOWERS = [
     desc: 'A plucky orb-folk rifleman. Cheap, quick and dependable.',
     base: { dmg: 4, cd: 0.5, range: 11, air: true, proj: 'pellet', pspd: 60 },
     ups: [
-      { name: 'Steel Helmet', cost: 100, set: { dmg: 5 } },
-      { name: 'Scout Visor', cost: 200, set: { range: 13, detect: true } },
-      { name: 'Shoulder Plates', cost: 350, set: { dmg: 6, cd: 0.42 } },
-      { name: 'Drum Magazine', cost: 600, set: { dmg: 7, cd: 0.3 } },
-      { name: 'Dual Wield', cost: 1100, set: { dmg: 9, multi: 2 } },
+      { name: 'Steel Helmet', cost: 50, set: { dmg: 5 } },
+      { name: 'Scout Visor', cost: 100, set: { range: 13, detect: true } },
+      { name: 'Shoulder Plates', cost: 200, set: { dmg: 6, cd: 0.42 } },
+      { name: 'Drum Magazine', cost: 450, set: { dmg: 7, cd: 0.3 } },
+      { name: 'Dual Wield', cost: 975, set: { dmg: 9, multi: 2 } },
       { name: 'Minigun Arms', cost: 2100, set: { cd: 0.12 } },
-      { name: 'Crowned Marksman', cost: 3900, set: { dmg: 16, range: 16, ap: 0.5 } },
+      { name: 'Crowned Marksman', cost: 4500, set: { dmg: 16, range: 16, ap: 0.5 } },
     ],
   },
   {
@@ -30,50 +30,50 @@ export const TOWERS = [
     desc: 'A stacked artillery turret with a soot-puffing chimney that lobs explosive shells. Ground only.',
     base: { dmg: 10, cd: 1.6, range: 12, splash: 2.6, air: false, proj: 'shell', pspd: 34 },
     ups: [
-      { name: 'Reinforced Barrel', cost: 175, set: { dmg: 14, range: 13 } },
-      { name: 'Bigger Shells', cost: 375, set: { dmg: 20, splash: 3.2 } },
-      { name: 'Double Stack', cost: 775, set: { dmg: 26, cd: 1.1 } },
-      { name: 'Armor Plating', cost: 1300, set: { dmg: 40, ap: 0.4, stun: 0.25 } },
+      { name: 'Reinforced Barrel', cost: 100, set: { dmg: 14, range: 13 } },
+      { name: 'Bigger Shells', cost: 225, set: { dmg: 20, splash: 3.2 } },
+      { name: 'Double Stack', cost: 475, set: { dmg: 26, cd: 1.1 } },
+      { name: 'Armor Plating', cost: 1000, set: { dmg: 40, ap: 0.4, stun: 0.25 } },
       { name: 'Triple Stack', cost: 2200, set: { dmg: 55, cd: 0.75, splash: 3.8 } },
-      { name: 'Heavy Ordnance', cost: 3900, set: { dmg: 110, splash: 4.5, burn: 20 } },
+      { name: 'Heavy Ordnance', cost: 4700, set: { dmg: 110, splash: 4.5, burn: 20 } },
     ],
   },
   {
-    id: 'prism', name: 'Prism Lancer', cat: 'offense', cost: 900, price: 1500, r: 1.1, kind: 'beam',
+    id: 'prism', name: 'Prism Lancer', cat: 'offense', cost: 875, price: 1500, r: 1.1, kind: 'beam',
     desc: 'A crystal-clad orb knight whose lance focuses a beam. Damage ramps up the longer it stays locked on.',
     base: { dmg: 2.5, cd: 0.1, range: 11, air: true, ramp: 3, rampT: 3 },
     ups: [
-      { name: 'Orbit Shard', cost: 675, set: { dmg: 3.5 } },
-      { name: 'Focusing Ring', cost: 1200, set: { range: 13, ramp: 3.5 } },
-      { name: 'Grand Crystal', cost: 2100, set: { dmg: 6 } },
-      { name: 'Satellite Prisms', cost: 3600, set: { dmg: 8, ap: 0.6 } },
-      { name: 'Radiant Halo', cost: 5700, set: { dmg: 10, ramp: 4 } },
-      { name: 'Twin Prism', cost: 9800, set: { dmg: 12, multi: 2 } },
+      { name: 'Orbit Shard', cost: 275, set: { dmg: 3.5 } },
+      { name: 'Focusing Ring', cost: 575, set: { range: 13, ramp: 3.5 } },
+      { name: 'Grand Crystal', cost: 1250, set: { dmg: 6 } },
+      { name: 'Satellite Prisms', cost: 2700, set: { dmg: 8, ap: 0.6 } },
+      { name: 'Radiant Halo', cost: 5800, set: { dmg: 10, ramp: 4 } },
+      { name: 'Twin Prism', cost: 12500, set: { dmg: 12, multi: 2 } },
     ],
   },
   {
-    id: 'halo', name: 'Shard Halo', cat: 'offense', cost: 300, price: 300, r: 1.0, kind: 'burst',
+    id: 'halo', name: 'Shard Halo', cat: 'offense', cost: 275, price: 300, r: 1.0, kind: 'burst',
     desc: 'A floating seraph wrapped in spinning shard rings that fires at several enemies at once.',
     base: { dmg: 4, cd: 1.0, range: 10, multi: 3, air: true, proj: 'shard', pspd: 40 },
     ups: [
-      { name: 'Extra Shards', cost: 200, set: { multi: 4 } },
-      { name: 'Second Ring', cost: 400, set: { dmg: 7, range: 11 } },
-      { name: 'Spiked Core', cost: 825, set: { cd: 0.7, multi: 5 } },
-      { name: 'Third Ring', cost: 1500, set: { dmg: 13, multi: 6 } },
-      { name: 'Golden Halo', cost: 2850, set: { dmg: 22, multi: 8, cd: 0.55 } },
+      { name: 'Extra Shards', cost: 150, set: { multi: 4 } },
+      { name: 'Second Ring', cost: 325, set: { dmg: 7, range: 11 } },
+      { name: 'Spiked Core', cost: 675, set: { cd: 0.7, multi: 5 } },
+      { name: 'Third Ring', cost: 1450, set: { dmg: 13, multi: 6 } },
+      { name: 'Golden Halo', cost: 3150, set: { dmg: 22, multi: 8, cd: 0.55 } },
     ],
   },
   {
-    id: 'rail', name: 'Railspire', cat: 'offense', cost: 1100, price: 1900, r: 1.1, kind: 'rail',
+    id: 'rail', name: 'Railspire', cat: 'offense', cost: 1150, price: 1900, r: 1.1, kind: 'rail',
     desc: 'A towering sniper that fires piercing rail slugs across the whole field.',
     base: { dmg: 40, cd: 2.8, range: 30, pierce: 3, air: true, ap: 0.5 },
     ups: [
-      { name: 'Precision Scope', cost: 800, set: { dmg: 60 } },
-      { name: 'Long Rails', cost: 1450, set: { range: 38, detect: true } },
-      { name: 'Charged Coils', cost: 2600, set: { dmg: 90, cd: 2.2 } },
-      { name: 'Stabilizer Fins', cost: 4500, set: { dmg: 140, pierce: 5 } },
-      { name: 'Capacitor Orbs', cost: 7200, set: { dmg: 220, cd: 1.8 } },
-      { name: 'Crown of Rails', cost: 11300, set: { dmg: 420, pierce: 8, cd: 1.5 } },
+      { name: 'Precision Scope', cost: 325, set: { dmg: 60 } },
+      { name: 'Long Rails', cost: 700, set: { range: 38, detect: true } },
+      { name: 'Charged Coils', cost: 1500, set: { dmg: 90, cd: 2.2 } },
+      { name: 'Stabilizer Fins', cost: 3250, set: { dmg: 140, pierce: 5 } },
+      { name: 'Capacitor Orbs', cost: 7000, set: { dmg: 220, cd: 1.8 } },
+      { name: 'Crown of Rails', cost: 15000, set: { dmg: 420, pierce: 8, cd: 1.5 } },
     ],
   },
   {
@@ -81,50 +81,50 @@ export const TOWERS = [
     desc: 'A graceful fighter whose orbiting blades shred everything nearby. Ground only.',
     base: { dmg: 6, cd: 0.45, range: 5.5, multi: 4, air: false },
     ups: [
-      { name: 'Third Blade', cost: 425, set: { dmg: 8, multi: 5 } },
-      { name: 'Dancer Mask', cost: 850, set: { range: 6.5 } },
-      { name: 'Long Blades', cost: 1700, set: { dmg: 14, cd: 0.38 } },
-      { name: 'Quad Blades', cost: 2950, set: { dmg: 22, multi: 7, ap: 0.3 } },
-      { name: 'Silk Ribbons', cost: 5000, set: { dmg: 34, cd: 0.3, range: 7.5 } },
-      { name: 'Blade Storm', cost: 8400, set: { dmg: 60, multi: 10, burn: 25 } },
+      { name: 'Third Blade', cost: 225, set: { dmg: 8, multi: 5 } },
+      { name: 'Dancer Mask', cost: 500, set: { range: 6.5 } },
+      { name: 'Long Blades', cost: 1050, set: { dmg: 14, cd: 0.38 } },
+      { name: 'Quad Blades', cost: 2250, set: { dmg: 22, multi: 7, ap: 0.3 } },
+      { name: 'Silk Ribbons', cost: 4850, set: { dmg: 34, cd: 0.3, range: 7.5 } },
+      { name: 'Blade Storm', cost: 10400, set: { dmg: 60, multi: 10, burn: 25 } },
     ],
   },
   {
-    id: 'mortar', name: 'Mortar Dome', cat: 'offense', cost: 550, price: 800, r: 1.4, kind: 'mortar',
+    id: 'mortar', name: 'Mortar Dome', cat: 'offense', cost: 525, price: 800, r: 1.4, kind: 'mortar',
     desc: 'A bunker that arcs heavy shells far across the map. Cannot hit nearby or flying enemies.',
     base: { dmg: 18, cd: 3.0, range: 26, minRange: 5, splash: 4, air: false },
     ups: [
-      { name: 'Sandbag Walls', cost: 400, set: { dmg: 28 } },
-      { name: 'Twin Tubes', cost: 900, set: { cd: 2.4, splash: 4.6 } },
-      { name: 'Radar Dish', cost: 1700, set: { range: 32, dmg: 45, stun: 0.4 } },
-      { name: 'Heavy Tubes', cost: 3000, set: { dmg: 70, multi: 2 } },
-      { name: 'Triple Barrage', cost: 5200, set: { dmg: 110, multi: 3, burn: 30 } },
+      { name: 'Sandbag Walls', cost: 275, set: { dmg: 28 } },
+      { name: 'Twin Tubes', cost: 625, set: { cd: 2.4, splash: 4.6 } },
+      { name: 'Radar Dish', cost: 1300, set: { range: 32, dmg: 45, stun: 0.4 } },
+      { name: 'Heavy Tubes', cost: 2850, set: { dmg: 70, multi: 2 } },
+      { name: 'Triple Barrage', cost: 6100, set: { dmg: 110, multi: 3, burn: 30 } },
     ],
   },
   {
-    id: 'volt', name: 'Volt Jelly', cat: 'offense', cost: 500, price: 600, r: 1.0, kind: 'chain',
+    id: 'volt', name: 'Volt Jelly', cat: 'offense', cost: 475, price: 600, r: 1.0, kind: 'chain',
     desc: 'A drifting storm jellyfish whose lightning arcs from enemy to enemy.',
     base: { dmg: 12, cd: 1.4, range: 9.5, chain: 3, chainR: 6, air: true },
     ups: [
-      { name: 'Longer Tentacles', cost: 350, set: { chain: 4 } },
-      { name: 'Capacitor Nodes', cost: 700, set: { dmg: 18, stun: 0.15 } },
-      { name: 'Storm Bell', cost: 1300, set: { cd: 1.1, range: 11 } },
-      { name: 'Twin Jellies', cost: 2300, set: { dmg: 32, chain: 6 } },
-      { name: 'Lightning Crown', cost: 3800, set: { dmg: 50, cd: 0.9, stun: 0.3 } },
-      { name: 'Tempest Ring', cost: 6200, set: { dmg: 95, chain: 9 } },
+      { name: 'Longer Tentacles', cost: 175, set: { chain: 4 } },
+      { name: 'Capacitor Nodes', cost: 375, set: { dmg: 18, stun: 0.15 } },
+      { name: 'Storm Bell', cost: 800, set: { cd: 1.1, range: 11 } },
+      { name: 'Twin Jellies', cost: 1700, set: { dmg: 32, chain: 6 } },
+      { name: 'Lightning Crown', cost: 3700, set: { dmg: 50, cd: 0.9, stun: 0.3 } },
+      { name: 'Tempest Ring', cost: 7900, set: { dmg: 95, chain: 9 } },
     ],
   },
   {
-    id: 'sage', name: 'Starfall Sage', cat: 'offense', cost: 1500, price: 3000, r: 1.1, kind: 'meteor',
+    id: 'sage', name: 'Starfall Sage', cat: 'offense', cost: 1750, price: 3000, r: 1.1, kind: 'meteor',
     desc: 'A floating orb-folk stargazer who calls burning meteors from the sky. Ability: Starfall.',
     base: { dmg: 80, cd: 4.5, range: 20, splash: 5, burn: 10, meteors: 1, air: false },
     ability: { id: 'starfall', name: 'Starfall', cd: 50, minLevel: 2, desc: 'Rain 8 empowered meteors along the road in range.' },
     ups: [
-      { name: 'Orbiting Stars', cost: 1100, set: { dmg: 120, burn: 18 } },
-      { name: 'Wide Brim', cost: 2000, set: { meteors: 2 } },
-      { name: 'Astral Staff', cost: 3500, set: { dmg: 180, cd: 3.6, splash: 6 } },
-      { name: 'Constellations', cost: 5600, set: { dmg: 260, meteors: 3, range: 24 } },
-      { name: 'Cosmic Mantle', cost: 9400, set: { dmg: 480, burn: 60, meteors: 4 } },
+      { name: 'Orbiting Stars', cost: 550, set: { dmg: 120, burn: 18 } },
+      { name: 'Wide Brim', cost: 1200, set: { meteors: 2 } },
+      { name: 'Astral Staff', cost: 2550, set: { dmg: 180, cd: 3.6, splash: 6 } },
+      { name: 'Constellations', cost: 5500, set: { dmg: 260, meteors: 3, range: 24 } },
+      { name: 'Cosmic Mantle', cost: 11800, set: { dmg: 480, burn: 60, meteors: 4 } },
     ],
   },
   // ------------------------------------------------------------------ DEFENSE
@@ -133,36 +133,36 @@ export const TOWERS = [
     desc: 'A chilly crystal spirit that slows everything in range and chills it with frost pulses.',
     base: { dmg: 2, cd: 1.0, range: 7, slow: 0.7, air: true },
     ups: [
-      { name: 'Frost Shards', cost: 200, set: { slow: 0.62, range: 8 } },
-      { name: 'Frostbite', cost: 450, set: { dmg: 5, shatter: 1.1 } },
-      { name: 'Crystal Wings', cost: 900, set: { slow: 0.55, range: 9 } },
-      { name: 'Deep Freeze', cost: 1700, set: { dmg: 10, freeze: 0.6 } },
-      { name: 'Glacier Crown', cost: 3200, set: { slow: 0.45, range: 10.5, dmg: 20, shatter: 1.2 } },
+      { name: 'Frost Shards', cost: 175, set: { slow: 0.62, range: 8 } },
+      { name: 'Frostbite', cost: 350, set: { dmg: 5, shatter: 1.1 } },
+      { name: 'Crystal Wings', cost: 775, set: { slow: 0.55, range: 9 } },
+      { name: 'Deep Freeze', cost: 1650, set: { dmg: 10, freeze: 0.6 } },
+      { name: 'Glacier Crown', cost: 3550, set: { slow: 0.45, range: 10.5, dmg: 20, shatter: 1.2 } },
     ],
   },
   {
-    id: 'golem', name: 'Bulwark Golem', cat: 'defense', cost: 400, price: 0, r: 1.3, kind: 'slam',
+    id: 'golem', name: 'Bulwark Golem', cat: 'defense', cost: 375, price: 0, r: 1.3, kind: 'slam',
     desc: 'A guardian of floating boulders that slams the ground, stunning and crushing enemies around it. Ground only.',
     base: { dmg: 12, cd: 2.4, range: 6, stun: 0.6, ap: 0.5, air: false },
     ability: { id: 'quake', name: 'Quake', cd: 40, minLevel: 3, desc: 'Stun every ground enemy within 15 for 2.5s (bosses shrug it off).' },
     ups: [
-      { name: 'Boulder Shoulders', cost: 300, set: { dmg: 20, range: 6.5 } },
-      { name: 'Stone Shield', cost: 600, set: { stun: 0.9, cd: 2.1 } },
-      { name: 'Horned Helm', cost: 1200, set: { dmg: 35 } },
-      { name: 'Spiked Fists', cost: 2200, set: { dmg: 60, cd: 1.8 } },
-      { name: 'Crystal Heart', cost: 4000, set: { dmg: 110, stun: 1.2, range: 7.5 } },
+      { name: 'Boulder Shoulders', cost: 200, set: { dmg: 20, range: 6.5 } },
+      { name: 'Stone Shield', cost: 450, set: { stun: 0.9, cd: 2.1 } },
+      { name: 'Horned Helm', cost: 975, set: { dmg: 35 } },
+      { name: 'Spiked Fists', cost: 2100, set: { dmg: 60, cd: 1.8 } },
+      { name: 'Crystal Heart', cost: 4550, set: { dmg: 110, stun: 1.2, range: 7.5 } },
     ],
   },
   {
-    id: 'flak', name: 'Skyguard Flak', cat: 'defense', cost: 600, price: 800, r: 1.1, kind: 'flak',
+    id: 'flak', name: 'Skyguard Flak', cat: 'defense', cost: 550, price: 800, r: 1.1, kind: 'flak',
     desc: 'Anti-air specialist. Deals triple damage to flying enemies, but its shells only graze ground enemies (40% damage).',
     base: { dmg: 8, cd: 0.6, range: 14, air: true, airMul: 3, groundMul: 0.4, splash: 1.5, proj: 'flak', pspd: 70 },
     ups: [
-      { name: 'Spinning Radar', cost: 425, set: { dmg: 12, range: 16 } },
-      { name: 'Quad Barrels', cost: 925, set: { cd: 0.45, detect: true } },
-      { name: 'Missile Pods', cost: 1850, set: { dmg: 18, multi: 2 } },
-      { name: 'Hardened Armor', cost: 3350, set: { dmg: 28, airMul: 4 } },
-      { name: 'Targeting Laser', cost: 6400, set: { dmg: 50, multi: 3, cd: 0.35 } },
+      { name: 'Spinning Radar', cost: 325, set: { dmg: 12, range: 16 } },
+      { name: 'Quad Barrels', cost: 700, set: { cd: 0.45, detect: true } },
+      { name: 'Missile Pods', cost: 1550, set: { dmg: 18, multi: 2 } },
+      { name: 'Hardened Armor', cost: 3300, set: { dmg: 28, airMul: 4 } },
+      { name: 'Targeting Laser', cost: 7100, set: { dmg: 50, multi: 3, cd: 0.35 } },
     ],
   },
   {
@@ -170,10 +170,10 @@ export const TOWERS = [
     desc: 'A floating eyeball creature that reveals hidden enemies so every tower can hit them. Fires a marking laser.',
     base: { dmg: 3, cd: 0.4, range: 10, air: true, detect: true, reveal: true },
     ups: [
-      { name: 'Long Lashes', cost: 250, set: { range: 12 } },
-      { name: 'Marking Gaze', cost: 600, set: { dmg: 7, shatter: 1.15 } },
-      { name: 'Twin Watchers', cost: 1200, set: { range: 14, cd: 0.3, multi: 2 } },
-      { name: 'Third Eye', cost: 2400, set: { dmg: 16, multi: 3, shatter: 1.25 } },
+      { name: 'Long Lashes', cost: 200, set: { range: 12 } },
+      { name: 'Marking Gaze', cost: 475, set: { dmg: 7, shatter: 1.15 } },
+      { name: 'Twin Watchers', cost: 1100, set: { range: 14, cd: 0.3, multi: 2 } },
+      { name: 'Third Eye', cost: 2700, set: { dmg: 16, multi: 3, shatter: 1.25 } },
     ],
   },
   {
@@ -181,50 +181,50 @@ export const TOWERS = [
     desc: 'A plump spider spirit that weaves caltrop traps onto the road. Each trap hits several enemies before breaking.',
     base: { cd: 2.5, range: 8, traps: 4, trapDmg: 8, trapHits: 6, air: false },
     ups: [
-      { name: 'Extra Pods', cost: 300, set: { traps: 6 } },
-      { name: 'Sharpened', cost: 650, set: { trapDmg: 14, trapHits: 8 } },
-      { name: 'Barbed Spikes', cost: 1200, set: { cd: 1.8, trapDmg: 22, slow: 0.8 } },
-      { name: 'Mandibles', cost: 2200, set: { traps: 9, trapDmg: 38, ap: 0.5 } },
-      { name: 'Golden Crown', cost: 4000, set: { trapDmg: 70, trapHits: 14, splash: 2.5 } },
+      { name: 'Extra Pods', cost: 225, set: { traps: 6 } },
+      { name: 'Sharpened', cost: 450, set: { trapDmg: 14, trapHits: 8 } },
+      { name: 'Barbed Spikes', cost: 1000, set: { cd: 1.8, trapDmg: 22, slow: 0.8 } },
+      { name: 'Mandibles', cost: 2100, set: { traps: 9, trapDmg: 38, ap: 0.5 } },
+      { name: 'Golden Crown', cost: 4550, set: { trapDmg: 70, trapHits: 14, splash: 2.5 } },
     ],
   },
   {
-    id: 'gravity', name: 'Gravity Monk', cat: 'defense', cost: 650, price: 1100, r: 1.1, kind: 'gravity', limit: 1,
+    id: 'gravity', name: 'Gravity Monk', cat: 'defense', cost: 625, price: 1100, r: 1.1, kind: 'gravity', limit: 1,
     desc: 'A meditating void monk whose dark orb drags enemies backwards along the road. Ability (Lv3): Singularity.',
     base: { dmg: 10, cd: 6.5, range: 9, push: 3, multi: 8, air: true },
     ability: { id: 'singularity', name: 'Singularity', cd: 45, minLevel: 3, desc: 'Hold every enemy in range in place for 3s. Bosses are heavily slowed instead.' },
     ups: [
-      { name: 'Outer Ring', cost: 500, set: { push: 4, range: 10 } },
-      { name: 'Accretion Disk', cost: 1000, set: { cd: 5.5, dmg: 25 } },
-      { name: 'Event Spikes', cost: 1900, set: { push: 5, cd: 4.75 } },
-      { name: 'Horizon Halo', cost: 3500, set: { range: 12, multi: 14, dmg: 60, cd: 4 } },
+      { name: 'Outer Ring', cost: 300, set: { push: 4, range: 10 } },
+      { name: 'Accretion Disk', cost: 725, set: { cd: 5.5, dmg: 25 } },
+      { name: 'Event Spikes', cost: 1750, set: { push: 5, cd: 4.75 } },
+      { name: 'Horizon Halo', cost: 4150, set: { range: 12, multi: 14, dmg: 60, cd: 4 } },
     ],
   },
   {
     id: 'hex', name: 'Hex Breaker', cat: 'defense', cost: 500, price: 900, r: 1.0, kind: 'hex',
     desc: 'A hooded mask spirit that shatters shields and curses armor, making enemies take more damage.',
-    base: { dmg: 6, cd: 0.9, range: 11, air: true, shieldMul: 4, shatter: 1.15, strip: 0.5 },
+    base: { dmg: 9, cd: 0.75, range: 11, air: true, shieldMul: 4, shatter: 1.2, strip: 0.5 },
     ups: [
-      { name: 'Rune Ring', cost: 400, set: { dmg: 10, range: 12 } },
-      { name: 'Deep Curse', cost: 800, set: { shatter: 1.25, shieldMul: 6 } },
-      { name: 'Hex Plates', cost: 1600, set: { multi: 2, cd: 0.7, strip: 1 } },
-      { name: 'All-Seeing Crown', cost: 3000, set: { dmg: 30, shatter: 1.35, multi: 3 } },
+      { name: 'Rune Ring', cost: 250, set: { dmg: 15, range: 12 } },
+      { name: 'Deep Curse', cost: 600, set: { shatter: 1.3, shieldMul: 6 } },
+      { name: 'Hex Plates', cost: 1450, set: { multi: 2, cd: 0.55, strip: 1 } },
+      { name: 'All-Seeing Crown', cost: 3500, set: { dmg: 45, shatter: 1.4, multi: 4 } },
     ],
   },
   {
     id: 'thorn', name: 'Thorn Warden', cat: 'defense', cost: 450, price: 800, r: 1.1, kind: 'wall',
     desc: 'A bramble beast with antlers that grows a thorny wall across the road. Ground enemies must break it.',
-    base: { dmg: 4, cd: 12, range: 8, wallHp: 80, walls: 1, air: false },
+    base: { dmg: 6, cd: 9, range: 8, wallHp: 160, walls: 1, air: false },
     ups: [
-      { name: 'Leafy Crown', cost: 350, set: { wallHp: 140, dmg: 8 } },
-      { name: 'Bark Armor', cost: 750, set: { wallHp: 240, cd: 9, dmg: 16 } },
-      { name: 'Flower Crown', cost: 1500, set: { wallHp: 400, slow: 0.7 } },
-      { name: 'Ancient Thorns', cost: 2800, set: { wallHp: 700, dmg: 40, walls: 2 } },
+      { name: 'Leafy Crown', cost: 225, set: { wallHp: 280, dmg: 12 } },
+      { name: 'Bark Armor', cost: 575, set: { wallHp: 480, cd: 7, dmg: 24 } },
+      { name: 'Flower Crown', cost: 1350, set: { wallHp: 800, slow: 0.65, walls: 2 } },
+      { name: 'Ancient Thorns', cost: 3250, set: { wallHp: 1400, dmg: 60, walls: 3 } },
     ],
   },
   // ------------------------------------------------------------------ SUPPORT
   {
-    id: 'mill', name: 'Harvester Mill', cat: 'support', cost: 250, price: 0, r: 1.3, kind: 'income', limit: 8,
+    id: 'mill', name: 'Harvester Mill', cat: 'support', cost: 250, price: 0, r: 1.3, kind: 'income', limit: 6,
     desc: 'A windmill farm that earns cash at the end of every wave.',
     base: { income: 60 },
     ups: [
@@ -272,6 +272,7 @@ export const TOWERS = [
   },
   {
     id: 'vault', name: 'Shape Vault', cat: 'support', cost: 600, price: 1500, r: 1.3, kind: 'interest', limit: 2,
+    archived: 'Outshined by Harvester Mill: interest only pays off if you leave thousands unspent.',
     desc: 'A bank that pays interest on your unspent cash at the end of each wave.',
     base: { interest: 0.05, cap: 150 },
     ups: [
@@ -305,6 +306,7 @@ export const TOWERS = [
   },
   {
     id: 'clover', name: 'Clover Idol', cat: 'support', cost: 350, price: 600, r: 0.9, kind: 'bounty',
+    archived: 'Outshined by Harvester Mill: bonus cash per kill takes 30+ waves to pay for itself.',
     desc: 'A lucky idol. Enemies defeated near it drop bonus cash for its owner.',
     base: { range: 9, bounty: 1 },
     ups: [
@@ -331,6 +333,20 @@ for (const t of TOWERS) {
 
 export const STARTERS = ['pellet', 'cannon', 'frost', 'golem', 'mill', 'drum'];
 export const TOWER_MAP = Object.fromEntries(TOWERS.map((t) => [t.id, t]));
+
+// Archived towers (1.4) stay in the data so owners keep them, but can't be bought, equipped or placed.
+export const isPlayable = (id) => !!TOWER_MAP[id] && !TOWER_MAP[id].archived;
+
+// What a loadout can't handle at any upgrade level: flying and/or hidden enemies.
+export function loadoutGaps(ids) {
+  const defs = ids.map((id) => TOWER_MAP[id]).filter(Boolean);
+  const any = (fn) => defs.some((d) => { for (let l = 0; l <= d.ups.length; l++) if (fn(towerStats(d, l), d)) return true; return false; });
+  const attacks = (d) => !['income', 'buff', 'interest', 'heal', 'bounty'].includes(d.kind);
+  const out = [];
+  if (!any((s, d) => attacks(d) && s.air)) out.push('No tower in this loadout can hit flying enemies.');
+  if (!any((s) => s.detect || s.bDetect || s.reveal)) out.push('No tower in this loadout can detect hidden enemies.');
+  return out;
+}
 
 // Which model look a level shows. Towers whose level count was reshaped in 1.3.5 map onto their original visuals.
 export function visLevel(def, level) {
@@ -405,51 +421,79 @@ export function keyStats(def, level) {
   return keys.filter((k) => s[k] !== undefined).map((k) => [statLabel(k), fmtStat(k, s[k])]);
 }
 
-// Estimated damage per second against a single enemy line (all targets combined for multi-shot towers).
-// Returns null for towers that deal no direct damage. `buff` = { dmg, rate } multipliers (optional).
+// Damage per second ONE enemy takes from this tower (what the UI shows). Extra targets, splash, bounces,
+// pierce and so on are described by dpsNote() instead of being added in. `buff` = { dmg, rate } multipliers.
+const BURNS = ['splash', 'mortar', 'meteor', 'melee', 'cone', 'potion', 'kunai', 'sweep'];
 export function towerDps(def, level, buff) {
   const s = towerStats(def, level);
   const bd = buff ? buff.dmg || 1 : 1, br = buff ? buff.rate || 1 : 1;
   const cd = s.cd || 1;
-  let per = 0;
+  let hit;
   switch (def.kind) {
-    case 'bullet': case 'burst': case 'flak': case 'melee': case 'eye': case 'hex': case 'mortar': case 'beam':
-      per = (s.dmg || 0) * (s.multi || 1); break;
-    case 'meteor':
-      per = (s.dmg || 0) * (s.meteors || 1); break;
-    case 'chain': {
-      let k = 0;
-      for (let i = 0; i <= (s.chain || 0); i++) k += Math.pow(0.88, i);
-      per = (s.dmg || 0) * k; break;
-    }
-    case 'trap':
-      per = (s.trapDmg || 0) * (s.trapHits || 1); break;
-    case 'splash': case 'rail': case 'frost': case 'slam': case 'gravity':
-    case 'charge': case 'sweep': case 'harpoon': case 'cone': case 'pulse': case 'cleave':
-      per = s.dmg || 0; break;
-    // 1.3 kinds
-    case 'spinup':
-      per = (s.dmg || 0) * (s.multi || 1) * (s.spin || 1); break; // at full spin
-    case 'missile': case 'kunai': case 'cryo': case 'potion': case 'bind':
-      per = (s.dmg || 0) * (s.multi || 1); break;
-    case 'arrow':
-      per = (s.dmg || 0) * (s.multi || 1) * (1 + 2 * (s.crit || 0)); break;
-    case 'strike':
-      per = (s.dmg || 0) * (s.strikes || 1); break;
-    case 'ricochet': {
-      let k = 0;
-      for (let i = 0; i <= (s.bounces || 0); i++) k += Math.pow(0.9, i);
-      per = (s.dmg || 0) * k * (s.multi || 1); break;
-    }
-    case 'tar':
-      per = (s.trapDmg || 0) * (s.trapHits || 1); break;
-    default:
-      return null;
+    case 'trap': case 'tar':
+      // an enemy standing on a trap is hit every 0.3s
+      return s.trapDmg ? (s.trapDmg * bd) / 0.3 : null;
+    case 'wall':
+      // enemies held at a wall are bitten every 0.5s
+      return s.dmg ? (s.dmg * bd) / 0.5 : null;
+    case 'spinup': hit = (s.dmg || 0) * (s.spin || 1); break; // at full spin
+    case 'arrow': hit = (s.dmg || 0) * (1 + 2 * (s.crit || 0)); break; // crits averaged in
+    case 'income': case 'buff': case 'interest': case 'heal': case 'bounty': return null;
+    default: hit = s.dmg || 0;
   }
-  if (!per) return null;
-  let dps = (per * bd * br) / cd;
-  if (s.burn && ['splash', 'mortar', 'meteor', 'melee', 'cone', 'potion', 'kunai', 'sweep'].includes(def.kind)) dps += s.burn * bd;
+  if (!hit) return null;
+  let dps = (hit * bd * br) / cd;
+  if (s.burn && BURNS.includes(def.kind)) dps += s.burn * bd;
   return dps;
+}
+
+// A few words on what the single-target DPS leaves out.
+export function dpsNote(def, level) {
+  const s = towerStats(def, level), n = [];
+  const multi = s.multi || 1;
+  switch (def.kind) {
+    case 'melee': n.push(`hits up to ${multi} nearby`); break;
+    case 'meteor': n.push(`${s.meteors || 1} meteor${(s.meteors || 1) > 1 ? 's' : ''}`, 'splash'); break;
+    case 'chain': n.push(`chains to ${s.chain} more`); break;
+    case 'ricochet': n.push(`bounces ${s.bounces} times`); if (multi > 1) n.push(`${multi} saws`); break;
+    case 'trap': case 'tar': n.push('while on a trap', `${s.trapHits} hits per trap`); if (s.splash) n.push('splash'); break;
+    case 'wall': n.push('to enemies stopped at a wall'); break;
+    case 'beam': n.push(`ramps up to x${s.ramp} when locked on`); if (multi > 1) n.push(`${multi} beams`); break;
+    case 'spinup': n.push('at full spin'); if (multi > 1) n.push(`${multi} targets`); break;
+    case 'strike': n.push(`${s.strikes || 1} bolt${(s.strikes || 1) > 1 ? 's' : ''}`, 'splash'); break;
+    case 'frost': case 'slam': case 'pulse': n.push('hits everything in range'); break;
+    case 'gravity': n.push(`hits up to ${multi}`); break;
+    case 'cone': n.push('hits everything in its flame cone'); break;
+    case 'cleave': n.push('hits everything in front'); break;
+    case 'sweep': n.push('burns everything along the beam'); break;
+    case 'arrow': case 'harpoon': case 'rail': if (s.pierce > 1) n.push(`pierces ${s.pierce}`); if (multi > 1) n.push(`${multi} shots`); break;
+    default: if (multi > 1) n.push(`${multi} targets`);
+  }
+  if (s.splash && !n.includes('splash') && ['splash', 'mortar', 'flak', 'missile', 'charge', 'cryo', 'potion'].includes(def.kind)) n.push('splash');
+  if (s.airMul && s.airMul !== 1) n.push(`x${s.airMul} vs flying`);
+  if (s.groundMul) n.push(`x${s.groundMul} vs ground`);
+  if (s.hiddenMul) n.push(`x${s.hiddenMul} vs hidden`);
+  if (s.bigMul) n.push(`x${s.bigMul} vs big foes`);
+  return n.join(' · ');
+}
+
+// Total damage per second across every target a tower can hit at once (balance tools only, never shown in game).
+export function towerDpsTotal(def, level, buff) {
+  const s = towerStats(def, level);
+  const one = towerDps(def, level, buff);
+  if (one === null) return null;
+  const burn = s.burn && BURNS.includes(def.kind) ? s.burn * (buff ? buff.dmg || 1 : 1) : 0;
+  const base = one - burn;
+  let k = s.multi || 1;
+  switch (def.kind) {
+    case 'meteor': k = s.meteors || 1; break;
+    case 'strike': k = s.strikes || 1; break;
+    case 'chain': k = 0; for (let i = 0; i <= (s.chain || 0); i++) k += Math.pow(0.88, i); break;
+    case 'ricochet': { let b = 0; for (let i = 0; i <= (s.bounces || 0); i++) b += Math.pow(0.9, i); k *= b; break; }
+    case 'trap': case 'tar': return ((s.trapDmg || 0) * (s.trapHits || 1)) / (s.cd || 1);
+    case 'splash': case 'rail': case 'frost': case 'slam': case 'gravity': case 'charge': case 'sweep': case 'harpoon': case 'cone': case 'pulse': case 'cleave': case 'wall': k = 1; break;
+  }
+  return base * k + burn;
 }
 
 const NON_ATTACK = ['income', 'buff', 'interest', 'heal', 'bounty'];
