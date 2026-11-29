@@ -14,6 +14,7 @@ They are kept verbatim (typos included) so the original intent can be reviewed l
 | 1.3.5 alpha: level finetune, shop/loadout DPS + detection | [1.3.5 alpha - level finetune.md](1.3.5%20alpha%20-%20level%20finetune.md) |
 | 1.3.6 alpha: Gravity Monk push halved, Solar Mirror Array buff | [1.3.6 alpha - gravity push, mirror buff.md](1.3.6%20alpha%20-%20gravity%20push,%20mirror%20buff.md) |
 | 1.4 alpha: balance overhaul (bot review, bosses, economy, DPS display) | [1.4 alpha - balance overhaul.md](1.4%20alpha%20-%20balance%20overhaul.md) |
+| 1.5 alpha: 20 maps (lava, clockwork), tower skins + gacha | [1.5 alpha - maps and skins.md](1.5%20alpha%20-%20maps%20and%20skins.md) |
 
 ## Standing design rules gathered from these prompts
 

@@ -19,6 +19,7 @@ export class Tower {
     this.def = TOWER_MAP[defId];
     this.id = o.id ?? match.nid();
     this.owner = owner;
+    this.skin = o.skin || null;
     this.x = x;
     this.z = z;
     this.pos = new THREE.Vector3(x, 0, z);
@@ -83,7 +84,7 @@ export class Tower {
   buildView(first) {
     const m = this.match;
     if (this.view) { m.towerGroup.remove(this.view); disposeOwned(this.view); }
-    const v = buildTowerModel(this.def.id, this.level, { shadow: m.shadows });
+    const v = buildTowerModel(this.def.id, this.level, { shadow: m.shadows, skin: this.skin || undefined });
     v.position.set(this.x, m.world.height(this.x, this.z), this.z);
     this.refs = v.userData.refs;
     this.view = v;
@@ -870,6 +871,17 @@ export class Tower {
     return true;
   }
 
+  // Skins with a light path (The Solar Eye): the beam leaves the little sun, bounces mirror to mirror,
+  // then enters the eye before the normal shot fires from it.
+  _bounceFx(fx) {
+    const pts = this.refs.bounce.map((o) => o.getWorldPosition(new THREE.Vector3()));
+    pts.push(this.muzzle(0).clone());
+    for (let i = 0; i < pts.length - 1; i++) {
+      fx.beam(pts[i], pts[i + 1], 0xffc23a, 0.14, 0.24);
+      fx.beam(pts[i], pts[i + 1], 0xfff6c0, 0.05, 0.24);
+    }
+  }
+
   // ---------------------------------------------------------------- cosmetic fire (host + clients)
   playFire(ev) {
     const m = this.match;
@@ -880,6 +892,7 @@ export class Tower {
     this.fire = 1;
     const L = visLevel(this.def, this.level);
     this.lastFire = performance.now() / 1000;
+    if (this.refs && this.refs.bounce) this._bounceFx(fx);
     switch (k) {
       case 'bullet':
       case 'flak':

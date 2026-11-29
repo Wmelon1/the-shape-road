@@ -1,14 +1,17 @@
 // Menu screens: main menu, play setup, LAN, lobby, loadout, shop, bestiary, settings, changelog, results.
-import { h, clear, fmt, hex, toast, modal, tooltip, confirmBox } from './dom.js';
+import { h, clear, fmt, fmtShards, hex, toast, modal, tooltip, confirmBox } from './dom.js';
 import { TOWERS, TOWER_MAP, CATS, keyStats, upgradeChanges, towerStats, STARTERS, towerDps, dpsNote, loadoutGaps } from '../data/towers.js';
 import { detectRow } from './hud.js';
 import { ENEMIES, MODE_THEMES } from '../data/enemies.js';
 import { MODES, MODE_ORDER, MODIFIERS } from '../data/modes.js';
 import { MAPS } from '../data/maps.js';
+import { THEMES, themeOf } from '../data/themes.js';
 import { Path } from '../world/path.js';
-import { profile, save, level, levelProgress, ensureQuests, questText, claimQuest, dailyDeal, priceOf, buyTower, MAP_TIER_MUL } from '../data/save.js';
+import { profile, save, level, levelProgress, ensureQuests, questText, claimQuest, dailyDeal, priceOf, buyTower, MAP_TIER_MUL, EGG_SHARDS, equipSkin, equippedSkin } from '../data/save.js';
 import { CHANGELOG, VERSION } from '../data/changelog.js';
+import { SKINS, SKIN_MAP, skinsFor, RARITIES } from '../data/skins.js';
 import { towerIcon, enemyIcon } from './icons.js';
+import { skinPicker } from './skins_screen.js';
 import { ChatPanel } from './chat.js';
 import { PLAYER_COLORS } from '../net/net.js';
 
@@ -16,6 +19,16 @@ const LOGO_SHAPES = ['▲', '●', '■', '◆', '⬟', '★'];
 
 function shardIcon() {
   return h('span.shard-ico', '◆');
+}
+
+// Distinct road ends (each one is a Shape Core).
+export function mapExits(map, paths = map.paths.map((c) => new Path(c, 2))) {
+  const out = [];
+  for (const P of paths) {
+    const e = P.pts[P.pts.length - 1];
+    if (!out.some((o) => Math.hypot(o.x - e.x, o.z - e.z) < 3)) out.push(e);
+  }
+  return out;
 }
 
 export function mapSVG(map, w = 220, hgt = 150) {
@@ -31,30 +44,31 @@ export function mapSVG(map, w = 220, hgt = 150) {
     svg.appendChild(e);
     return e;
   };
-  add('rect', { x: -50, y: -34, width: 100, height: 68, fill: '#6fbf45' });
-  for (let i = 0; i < 18; i++) add('circle', { cx: ((i * 37) % 100) - 50, cy: ((i * 53) % 68) - 34, r: 4 + (i % 3) * 2, fill: i % 2 ? '#7fcd50' : '#62ad3d', opacity: 0.6 });
-  for (const p of map.ponds || []) add('ellipse', { cx: p.x, cy: p.z, rx: p.rx, ry: p.rz, fill: '#3aa8e8', stroke: '#e9f7ff', 'stroke-width': 0.8 });
+  const T = themeOf(map).thumb;
+  add('rect', { x: -50, y: -34, width: 100, height: 68, fill: T.ground });
+  for (let i = 0; i < 18; i++) add('circle', { cx: ((i * 37) % 100) - 50, cy: ((i * 53) % 68) - 34, r: 4 + (i % 3) * 2, fill: i % 2 ? T.g2 : T.g3, opacity: 0.6 });
+  if (map.theme === 'clockwork') for (let x = -48; x < 50; x += 8) add('line', { x1: x, y1: -34, x2: x, y2: 34, stroke: '#6b7078', 'stroke-width': 0.4 });
+  for (const p of map.ponds || []) add('ellipse', { cx: p.x, cy: p.z, rx: p.rx, ry: p.rz, fill: T.liquid, stroke: T.shore, 'stroke-width': 0.8 });
   for (const r of map.rivers || []) {
     const P = new Path(r.pts, 2);
-    add('polyline', { points: P.pts.map((q) => `${q.x},${q.z}`).join(' '), fill: 'none', stroke: '#3aa8e8', 'stroke-width': r.w, 'stroke-linecap': 'round' });
+    add('polyline', { points: P.pts.map((q) => `${q.x},${q.z}`).join(' '), fill: 'none', stroke: T.liquid, 'stroke-width': r.w, 'stroke-linecap': 'round' });
   }
   const paths = map.paths.map((c) => new Path(c, 2));
-  for (const P of paths) add('polyline', { points: P.pts.map((q) => `${q.x},${q.z}`).join(' '), fill: 'none', stroke: '#6b4a2a', 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
-  for (const P of paths) add('polyline', { points: P.pts.map((q) => `${q.x},${q.z}`).join(' '), fill: 'none', stroke: '#ecc98a', 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+  for (const P of paths) add('polyline', { points: P.pts.map((q) => `${q.x},${q.z}`).join(' '), fill: 'none', stroke: T.roadEdge, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+  for (const P of paths) add('polyline', { points: P.pts.map((q) => `${q.x},${q.z}`).join(' '), fill: 'none', stroke: T.road, 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
   for (const P of paths) {
     const a = P.pts[0];
-    add('circle', { cx: Math.max(-47, a.x), cy: a.z, r: 3, fill: '#c46cff', stroke: '#fff', 'stroke-width': 0.8 });
+    add('circle', { cx: Math.max(-47, Math.min(47, a.x)), cy: Math.max(-31, Math.min(31, a.z)), r: 3, fill: '#c46cff', stroke: '#fff', 'stroke-width': 0.8 });
   }
-  const e = paths[0].pts[paths[0].pts.length - 1];
-  add('polygon', { points: `${e.x},${e.z - 4} ${e.x + 3},${e.z} ${e.x},${e.z + 4} ${e.x - 3},${e.z}`, fill: '#7fe8ff', stroke: '#fff', 'stroke-width': 0.8 });
+  for (const e of mapExits(map, paths)) add('polygon', { points: `${e.x},${e.z - 4} ${e.x + 3},${e.z} ${e.x},${e.z + 4} ${e.x - 3},${e.z}`, fill: '#7fe8ff', stroke: '#fff', 'stroke-width': 0.8 });
   return svg;
 }
 
-function topBar(app, title, back) {
+export function topBar(app, title, back) {
   return h('div.screen-top',
     h('button.btn.back', { onclick: back }, '← Back'),
     h('div.screen-title', title),
-    h('div.chip-shards', shardIcon(), h('span', fmt(profile.shards)))
+    h('div.chip-shards', shardIcon(), h('span', fmtShards(profile.shards)))
   );
 }
 
@@ -67,7 +81,7 @@ export function mainMenu(app) {
     h('div.logo-main', ...'THE SHAPE'.split('').map((c, i) => h('span.l' + (i % 6), c === ' ' ? ' ' : c))),
     h('div.logo-road', 'ROAD')
   );
-  // Easter egg: click the title 5 times quickly to unlock every tower.
+  // Easter egg: click the title 5 times quickly to unlock every tower (and, since 1.5, a mountain of Shards).
   let taps = 0, tapT = 0;
   logo.addEventListener('click', () => {
     const now = performance.now();
@@ -79,16 +93,14 @@ export function mainMenu(app) {
     if (taps < 5) return;
     taps = 0;
     const missing = TOWERS.filter((t) => !profile.owned.includes(t.id));
-    if (!missing.length) {
-      app.audio.play('ping');
-      toast('The shapes already answer to you. All towers unlocked!', 'info', 2600);
-      return;
-    }
     for (const t of missing) profile.owned.push(t.id);
+    const rich = profile.shards >= EGG_SHARDS;
+    profile.shards = Math.max(profile.shards, EGG_SHARDS);
     save();
-    app.audio.play('upgrade');
+    app.audio.play(missing.length || !rich ? 'upgrade' : 'ping');
     logo.classList.add('secret');
-    toast(`✦ Secret found! All ${TOWERS.length} towers unlocked (${missing.length} new) ✦`, 'good', 3600);
+    toast(missing.length ? `✦ Secret found! All ${TOWERS.length} towers unlocked and 99,999,999,999,999,999,999,999 Shards ✦` : '✦ The shapes already answer to you. Your Shards are endless ✦', 'good', 3800);
+    app.showMenu();
   });
   const btn = (text, sub, fn, cls = '') => {
     const b = h('button.menu-btn' + cls, { onclick: () => { app.audio.play('ui'); fn(); }, onmouseenter: () => app.audio.play('hover') }, h('span.mb-text', text), sub ? h('span.mb-sub', sub) : null);
@@ -111,6 +123,7 @@ export function mainMenu(app) {
         btn('Multiplayer', 'LAN co-op', () => app.showMulti()),
         btn('Loadout', `${profile.loadout.length}/6 towers`, () => app.showLoadout()),
         btn('Shop', `${profile.owned.length}/${TOWERS.length} owned`, () => app.showShop()),
+        btn('Skins', `${profile.skins.owned.length}/${SKINS.length} collected`, () => app.showSkins()),
         btn('Bestiary', 'Know your foes', () => app.showCodex()),
         btn('Settings', null, () => app.showSettings()),
         app.native ? btn('Quit', null, () => app.quit(), '.quit') : null
@@ -123,7 +136,7 @@ export function mainMenu(app) {
           h('div.pc-name', name, h('button.edit', { title: 'Change username', onclick: () => app.askUsername(false) }, '✎')),
           h('div.pc-level', `Level ${L}`, h('div.pc-bar', h('i', { style: { width: levelProgress() * 100 + '%' } })))
         ),
-        h('div.pc-shards', shardIcon(), fmt(profile.shards))
+        h('div.pc-shards', shardIcon(), fmtShards(profile.shards))
       ),
       questList,
       h('div.records', h('div.panel-title', '🏆 Records'),
@@ -152,14 +165,18 @@ export function playScreen(app, { lobbyEdit = false, onDone } = {}) {
         h('div.mc-reward', id === 'endless' ? `${M.shards.perWave}◆ per wave` : `Win: ${M.shards.win}◆`)
       );
     }));
-    const maps = h('div.map-grid', MAPS.map((m) => {
+    const mapCard = (m) => {
       const best = profile.best[`${m.id}|${st.mode}`];
       const clearedMap = profile.cleared[`${m.id}|${st.mode}`];
       return h('button.map-card' + (st.map === m.id ? '.sel' : ''), { onclick: () => { st.map = m.id; app.audio.play('ui'); render(); } },
         mapSVG(m, 200, 136),
         h('div.map-name', m.name, clearedMap ? h('span.cleared', '✔') : null),
-        h('div.map-meta', h('span.stars', '★'.repeat(m.tier) + '☆'.repeat(5 - m.tier)), m.paths.length > 1 ? h('span.two', '2 roads') : null, best ? h('span.best', `best ${best}`) : null)
+        h('div.map-meta', h('span.stars', '★'.repeat(m.tier) + '☆'.repeat(5 - m.tier)), m.paths.length > 1 ? h('span.two', `${m.paths.length} roads`) : null, mapExits(m).length > 1 ? h('span.two.exits', `${mapExits(m).length} exits`) : null, best ? h('span.best', `best ${best}`) : null)
       );
+    };
+    const maps = h('div.map-themes', Object.values(THEMES).map((th) => {
+      const list = MAPS.filter((m) => themeOf(m).id === th.id);
+      return h('div.map-theme', h('div.map-theme-name', th.name, h('small', `${list.length} maps`)), h('div.map-grid', list.map(mapCard)));
     }));
     const sel = MAPS.find((m) => m.id === st.map);
     const mods = h('div.mods', MODIFIERS.map((md) => h('label.mod' + (st.mods.includes(md.id) ? '.on' : ''), { onclick: (e) => { e.preventDefault(); st.mods = st.mods.includes(md.id) ? st.mods.filter((x) => x !== md.id) : [...st.mods, md.id]; render(); } },
@@ -303,7 +320,7 @@ export function loadoutScreen(app, back) {
       if (!id) return h('div.lo-slot.empty', h('span', 'Empty'));
       const def = TOWER_MAP[id];
       return h('button.lo-slot', { style: { '--cat': CATS[def.cat].color }, onclick: () => { sel = id; lvl = 0; render(); } },
-        h('img', { src: towerIcon(id) }), h('div.ls-name', def.name), h('div.ls-x', { onclick: (e) => { e.stopPropagation(); profile.loadout = profile.loadout.filter((x) => x !== id); save(); app.session.active && app.session.setLoadout(profile.loadout); render(); } }, '✕'));
+        h('img', { src: towerIcon(id, 0, equippedSkin(id)) }), h('div.ls-name', def.name), h('div.ls-x', { onclick: (e) => { e.stopPropagation(); profile.loadout = profile.loadout.filter((x) => x !== id); save(); app.session.active && app.session.setLoadout(profile.loadout); render(); } }, '✕'));
     }));
     const grid = h('div.lo-grid', Object.keys(CATS).map((c) => h('div.lo-cat',
       h('div.cat-title', { style: { color: CATS[c].color } }, CATS[c].name, h('small', CATS[c].desc)),
@@ -311,17 +328,18 @@ export function loadoutScreen(app, back) {
         const owned = profile.owned.includes(t.id);
         const eq = profile.loadout.includes(t.id);
         const card = h('button.tcard' + (owned ? '' : '.locked') + (eq ? '.eq' : '') + (sel === t.id ? '.sel' : ''), { style: { '--cat': CATS[c].color }, onclick: () => { sel = t.id; lvl = 0; render(); }, ondblclick: () => toggle(t.id) },
-          h('img', { src: towerIcon(t.id) }), h('div.tc-name', t.name), owned ? (eq ? h('div.tc-eq', 'Equipped') : null) : h('div.tc-lock', '🔒 ' + priceOf(t.id) + '◆'));
+          h('img', { src: towerIcon(t.id, 0, equippedSkin(t.id)) }), h('div.tc-name', t.name), owned ? (eq ? h('div.tc-eq', 'Equipped') : null) : h('div.tc-lock', '🔒 ' + priceOf(t.id) + '◆'));
         return card;
       }))
     )), archivedSection((id) => { sel = id; lvl = 0; render(); }, sel));
     const def = TOWER_MAP[sel];
     const owned = profile.owned.includes(sel);
     const eq = profile.loadout.includes(sel);
-    app.showcaseTower(sel, lvl);
+    app.showcaseTower(sel, lvl, equippedSkin(sel));
     const detail = h('div.lo-detail',
       h('div.ld-name', def.name, h('span.ld-cat', { style: { background: CATS[def.cat].color } }, CATS[def.cat].name)),
       h('div.ld-desc', def.desc),
+      def.archived ? null : skinPicker(app, sel, () => render()),
       h('div.ld-slider', h('span', `Preview level: ${lvl}/${def.ups.length}`), (() => {
         const r = h('input', { type: 'range', min: 0, max: def.ups.length, value: lvl });
         r.addEventListener('input', () => { lvl = +r.value; render(); });

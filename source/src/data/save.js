@@ -4,6 +4,7 @@ import { MODES } from './modes.js';
 import { MAPS } from './maps.js';
 import { rng, hashStr } from '../world/noise.js';
 import { VERSION_ID } from './changelog.js';
+import { SKIN_MAP, RARITIES, ROLL_COST, ROLL10_COST, rollOne } from './skins.js';
 
 const KEY = 'shape-road-profile-v1';
 
@@ -41,6 +42,7 @@ function fresh() {
     settings: { ...DEFAULT_SETTINGS },
     seenChangelog: '',
     codex: {},
+    skins: { owned: [], equipped: {}, pity: 0, rolls: 0 },
     created: Date.now(),
   };
 }
@@ -57,6 +59,10 @@ function load() {
   const out = { ...f, ...p, settings: { ...f.settings, ...(p.settings || {}) }, stats: { ...f.stats, ...(p.stats || {}) } };
   out.owned = [...new Set([...(out.owned || []), ...STARTERS])].filter((id) => TOWER_MAP[id]);
   out.loadout = (out.loadout || []).filter((id) => out.owned.includes(id) && !TOWER_MAP[id].archived).slice(0, 6);
+  const sk = { ...f.skins, ...(p.skins || {}) };
+  sk.owned = (sk.owned || []).filter((id) => SKIN_MAP[id]);
+  sk.equipped = Object.fromEntries(Object.entries(sk.equipped || {}).filter(([t, id]) => SKIN_MAP[id] && SKIN_MAP[id].tower === t && sk.owned.includes(id)));
+  out.skins = sk;
   return out;
 }
 
@@ -143,6 +149,41 @@ export function buyTower(id) {
   save();
   return true;
 }
+
+// ---------------------------------------------------------------- skins (1.5)
+// The title easter egg's gift. Too big for exact maths, so it is effectively endless.
+export const EGG_SHARDS = 99999999999999999999999;
+
+// Rolls `count` skins (10 rolls get the bundle price). Returns [{ skin, dup, refund }] or null if too poor.
+export function rollSkins(count) {
+  const cost = count >= 10 ? ROLL10_COST : ROLL_COST * count;
+  if (profile.shards < cost) return null;
+  profile.shards -= cost;
+  const S = profile.skins;
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const skin = rollOne(Math.random, S.pity);
+    S.rolls++;
+    S.pity = skin.rarity === 'catastrophic' ? 0 : S.pity + 1;
+    const dup = S.owned.includes(skin.id);
+    const refund = dup ? RARITIES[skin.rarity].refund : 0;
+    if (dup) profile.shards += refund;
+    else S.owned.push(skin.id);
+    out.push({ skin, dup, refund });
+  }
+  save();
+  return out;
+}
+
+export function equipSkin(tower, skinId) {
+  const S = profile.skins;
+  if (skinId && (!S.owned.includes(skinId) || SKIN_MAP[skinId].tower !== tower)) return false;
+  if (skinId) S.equipped[tower] = skinId;
+  else delete S.equipped[tower];
+  save();
+  return true;
+}
+export const equippedSkin = (tower) => (profile.skins && profile.skins.equipped[tower]) || null;
 
 // ---------------------------------------------------------------- rewards
 export const MAP_TIER_MUL = { 1: 1, 2: 1.1, 3: 1.2, 4: 1.3, 5: 1.45 };

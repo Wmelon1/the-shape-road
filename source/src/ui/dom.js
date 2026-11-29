@@ -44,6 +44,12 @@ export function hex(c) {
   return '#' + (c >>> 0).toString(16).padStart(6, '0');
 }
 
+// Shard counts: the easter-egg fortune is shown in full.
+export function fmtShards(n) {
+  if (n >= 9.9e22) return '99,999,999,999,999,999,999,999';
+  return fmt(n);
+}
+
 export function fmt(n) {
   n = Math.round(n);
   if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + 'M';

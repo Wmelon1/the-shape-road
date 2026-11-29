@@ -9,3 +9,6 @@ source/node_modules/
 *.lnk
 source/.claude/
 .claude/
+
+# loose drops in the project root (copied into source/assets when used)
+/*.mp3

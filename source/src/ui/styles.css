@@ -576,3 +576,51 @@ kbd { font-family: var(--head); background: rgba(255,255,255,.12); border: 2px s
 .tcard.archived img { filter: grayscale(1); opacity: .55; }
 .tcard.archived .tc-name { color: var(--muted); }
 .archived-note { font-weight: 900; font-size: 13px; color: var(--muted); background: rgba(255,255,255,.05); border: 2px dashed rgba(255,255,255,.2); border-radius: 12px; padding: 10px 12px; }
+
+/* 1.5: maps grouped by theme */
+.map-theme { margin-bottom: 10px; }
+.map-theme-name { font-family: var(--head); font-size: 18px; margin: 4px 0 6px; display: flex; gap: 8px; align-items: baseline; text-shadow: 0 2px 0 var(--ink); }
+.map-theme-name small { font-family: var(--body); font-weight: 700; font-size: 12px; color: var(--muted); text-shadow: none; }
+.map-meta .exits { background: rgba(127, 232, 255, .18); color: #9feeff; }
+
+/* 1.5: skins, capsules and the loadout skin picker */
+.sk-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.gacha-machine { background: var(--panel2); border: 3px solid var(--ink); border-radius: 16px; padding: 12px 14px; box-shadow: 0 4px 0 var(--ink); display: flex; flex-direction: column; gap: 8px; }
+.gm-title { font-family: var(--head); font-size: 26px; text-shadow: 0 2px 0 var(--ink); }
+.gm-sub { font-size: 13px; color: var(--muted); font-weight: 700; }
+.gm-odds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.gm-odd { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.gm-odd i { width: 12px; height: 12px; border-radius: 3px; background: var(--rc); box-shadow: 0 0 8px var(--rc); }
+.gm-odd b { flex: 1; }
+.gm-odd em { font-style: normal; font-size: 11px; color: var(--muted); }
+.gm-pity { font-weight: 900; font-size: 13px; color: #ff8a7a; }
+.gm-btns { display: flex; gap: 10px; }
+.gm-btns .btn { flex: 1; }
+.roll-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 12px; }
+.roll-empty { margin-top: 14px; color: var(--muted); font-weight: 800; }
+.skcard { position: relative; background: var(--panel2); border: 3px solid var(--rc); border-radius: 14px; padding: 6px 4px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; box-shadow: 0 0 14px -4px var(--rc), 0 3px 0 var(--ink); color: inherit; }
+.skcard img { width: 72px; height: 72px; }
+.skcard.sel { outline: 3px solid #fff; }
+.skcard.locked img { filter: brightness(0.2) saturate(0); }
+.skcard.locked .sk-name { color: var(--muted); }
+.sk-name { font-weight: 900; font-size: 11px; text-align: center; line-height: 1.1; }
+.sk-rar { font-size: 10px; font-weight: 900; color: var(--rc); text-transform: uppercase; letter-spacing: .5px; }
+.sk-tag { position: absolute; top: 4px; right: 4px; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,.45); color: #ffd27a; }
+.sk-tag.new { background: var(--rc); color: #12121a; }
+.skcard.reveal { animation: sk-pop .55s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes sk-pop { 0% { transform: scale(0.2) rotate(-12deg); opacity: 0; filter: brightness(3); } 100% { transform: none; opacity: 1; filter: none; } }
+.roll-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 45%, var(--rc), transparent 70%); animation: sk-flash 1.1s ease-out forwards; z-index: 50; }
+@keyframes sk-flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+.sk-collection { display: flex; flex-direction: column; gap: 8px; }
+.sk-row { background: var(--panel2); border: 2px solid var(--ink); border-radius: 12px; padding: 6px 8px; }
+.sk-row-name { font-family: var(--head); font-size: 15px; display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+.sk-row-name small { font-family: var(--body); font-weight: 800; font-size: 11px; color: var(--muted); }
+.sk-row-name em { font-family: var(--body); font-style: normal; font-weight: 900; font-size: 11px; color: #ffd27a; margin-left: auto; }
+.sk-row-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.sk-row-cards .skcard img { width: 58px; height: 58px; }
+.sk-for { font-weight: 900; font-size: 13px; color: var(--muted); }
+.sk-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.sk-picker .dl { font-family: var(--head); font-size: 12px; color: var(--muted); margin-right: 2px; }
+.sk-chip { font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 999px; border: 2px solid var(--rc); background: rgba(255,255,255,.05); color: inherit; cursor: pointer; }
+.sk-chip.on { background: var(--rc); color: #12121a; }
+.sk-chip.locked { opacity: .55; border-style: dashed; }

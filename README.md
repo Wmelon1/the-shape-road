@@ -6,7 +6,7 @@ crystal spirits. Play alone or with up to four friends over LAN.
 
 ![Gameplay](docs/screenshots/gameplay.jpg)
 
-> Current version: **1.4 alpha**. Windows 10/11, 64-bit. Rendered on the GPU with three.js inside Electron.
+> Current version: **1.5 alpha**. Windows 10/11, 64-bit. Rendered on the GPU with three.js inside Electron.
 
 ## Download
 
@@ -25,7 +25,8 @@ crystal spirits. Play alone or with up to four friends over LAN.
   - Ancient Ruins (Catastrophic, where every enemy is unique)
 - **Minibosses and final bosses with real attacks**: ground slams, hurled projectiles, summons (only while you are hitting them), curses, shields and meteor rain. Each final boss transforms in phase 2.
 - **5 modes**: Easy (20 waves), Normal (30), Hard (35, with escalating curses), Catastrophic (45) and Endless.
-- **10 grassland maps**, some with two spawns and two roads, rated 1 to 5 stars by how hard they measured in bot testing.
+- **30 maps in three themes**: Grasslands, the lava-soaked Magma Wastes and the Clockwork Works, each theme with its own look and music. Maps have up to 3 roads and up to 3 exits (a Shape Core at each), rated 1 to 5 stars by how hard they measured in bot testing.
+- **Tower skins**: Common, Rare, Ultimate and Catastrophic skins from Skin Capsules bought with Shards. Catastrophic skins turn a tower into something completely different, like The Solar Eye or the Galleon Deck.
 - **Hover anything** to highlight it and get a live info card. Tower cards show DPS, range, detection (Ground / Flying / Hidden) and the next upgrade. Enemy cards show HP, armor, traits and status.
 - **LAN co-op for up to 4 players**, with live cursors, placement ghosts, pings, chat and quick-chat.
 - **Progression**: start with six towers, earn Shards and unlock the rest in the Shop. Daily quests, challenge modifiers and records add replay value.

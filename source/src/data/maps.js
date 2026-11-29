@@ -1,5 +1,7 @@
-// The 10 grassland maps. Coordinates are world X/Z. Play area is roughly x:[-46,46] z:[-31,31].
+// The 10 grassland maps (1.5 adds 20 more from maps_v15.js). Coordinates are world X/Z. Play area is roughly x:[-46,46] z:[-31,31].
 // Each path is a list of control points from the spawn to the Shape Core.
+
+import { MAPS_V15 } from './maps_v15.js';
 
 export const BOUNDS = { minX: -46, maxX: 46, minZ: -31, maxZ: 31 };
 export const PATH_HALF = 1.75;
@@ -151,10 +153,20 @@ export const MAPS = [
   },
 ];
 
+MAPS.push(...MAPS_V15);
+
 export const SKIES = {
   day: { zenith: 0x2f86e6, horizon: 0xbfe8ff, sun: 0xfff2d8, sunI: 2.7, hemiSky: 0xbfe0ff, hemiGround: 0x5e8a3a, hemiI: 1.25, sunDir: [0.45, 0.8, 0.35], fog: 0xc9ecff, grade: 1.0 },
   golden: { zenith: 0x3a7fd8, horizon: 0xffe2b5, sun: 0xffd9a0, sunI: 2.6, hemiSky: 0xc8dcff, hemiGround: 0x6b8a3a, hemiI: 1.2, sunDir: [-0.6, 0.55, 0.4], fog: 0xf5e4cc, grade: 1.04 },
   morning: { zenith: 0x3d93ea, horizon: 0xd8f1ff, sun: 0xfff6e8, sunI: 2.6, hemiSky: 0xc6e6ff, hemiGround: 0x5a8c44, hemiI: 1.3, sunDir: [0.6, 0.62, -0.3], fog: 0xd6efff, grade: 0.98 },
+  // 1.5 Magma Wastes
+  ember: { zenith: 0x3a1418, horizon: 0xff8a4a, sun: 0xffe0c8, sunI: 2.5, hemiSky: 0xd8c4bc, hemiGround: 0x3a3030, hemiI: 1.15, sunDir: [-0.5, 0.55, 0.45], fog: 0xd8704a, grade: 1.0 },
+  inferno: { zenith: 0x240a0c, horizon: 0xe0441a, sun: 0xffd2b0, sunI: 2.4, hemiSky: 0xd0b4a8, hemiGround: 0x382c2a, hemiI: 1.1, sunDir: [0.4, 0.5, 0.5], fog: 0xb8401e, grade: 1.02 },
+  ashdusk: { zenith: 0x2e2a34, horizon: 0xc46a4a, sun: 0xffe4d0, sunI: 2.5, hemiSky: 0xccc0c4, hemiGround: 0x34302e, hemiI: 1.2, sunDir: [0.6, 0.6, -0.2], fog: 0x9a6250, grade: 0.98 },
+  // 1.5 Clockwork Works
+  brass: { zenith: 0x4a5a72, horizon: 0xf2cc92, sun: 0xfff0dc, sunI: 2.6, hemiSky: 0xdcd8d0, hemiGround: 0x5a5a5a, hemiI: 1.25, sunDir: [-0.55, 0.6, 0.4], fog: 0xd8c8a8, grade: 1.02 },
+  smog: { zenith: 0x5e6470, horizon: 0xcfc6b2, sun: 0xfff0d8, sunI: 2.4, hemiSky: 0xd8d4c8, hemiGround: 0x55585e, hemiI: 1.3, sunDir: [0.5, 0.75, 0.3], fog: 0xbab4a4, grade: 0.97 },
+  foundry: { zenith: 0x232a3e, horizon: 0xe8924a, sun: 0xffe2c4, sunI: 2.4, hemiSky: 0xc8c4c4, hemiGround: 0x3a3c44, hemiI: 1.2, sunDir: [0.55, 0.5, 0.5], fog: 0xa87452, grade: 1.0 },
 };
 
 export function getMap(id) {

@@ -27,6 +27,13 @@ const html = `<!doctype html>
 </html>`;
 fs.writeFileSync(path.join(dist, 'index.html'), html);
 
+// 1.5: map soundtracks are plain files next to the bundle
+const musicSrc = path.join(root, 'assets', 'music');
+if (fs.existsSync(musicSrc)) {
+  fs.mkdirSync(path.join(dist, 'music'), { recursive: true });
+  for (const f of fs.readdirSync(musicSrc)) fs.copyFileSync(path.join(musicSrc, f), path.join(dist, 'music', f));
+}
+
 const opts = {
   entryPoints: [path.join(root, 'src', 'main.js')],
   bundle: true,

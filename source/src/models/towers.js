@@ -10,6 +10,8 @@ import { T as SUP } from './towers_support.js';
 import { T as V13T } from './towers_v13_turrets.js';
 import { T as V13H } from './towers_v13_humanoids.js';
 import { TOWER_MAP, visLevel } from '../data/towers.js';
+import { SKIN_MAP } from '../data/skins.js';
+import { buildSkinned } from './skins.js';
 
 const T = { ...OFF, ...DEF, ...SUP, ...V13T, ...V13H };
 
@@ -18,7 +20,9 @@ export function buildTowerModel(id, L, opts = {}) {
   const b = new Builder(root, { shadow: opts.shadow !== false });
   const fn = T[id] || T.pellet;
   // builders get the visual level plus the raw level (for looks added on reshaped level tracks)
-  const refs = fn(b, visLevel(TOWER_MAP[id], L), L) || {};
+  const vl = visLevel(TOWER_MAP[id], L);
+  const skin = opts.skin ? SKIN_MAP[opts.skin] : null;
+  const refs = (skin && skin.tower === id ? buildSkinned(skin, fn, b, root, vl, L) : fn(b, vl, L)) || {};
   root.userData.refs = refs;
   if (opts.merge !== false) mergeStatic(root, [refs.yaw, ...(refs.muzzles || [])]);
   return root;

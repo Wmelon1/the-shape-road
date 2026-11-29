@@ -43,10 +43,10 @@ function snap(obj, height, dist = 1) {
   return url;
 }
 
-export function towerIcon(id, level = 0) {
-  const key = `t:${id}:${level}`;
+export function towerIcon(id, level = 0, skin = null) {
+  const key = `t:${id}:${level}:${skin || ''}`;
   if (cache.has(key)) return cache.get(key);
-  const m = buildTowerModel(id, level, { shadow: false });
+  const m = buildTowerModel(id, level, { shadow: false, skin: skin || undefined });
   const url = snap(m);
   cache.set(key, url);
   return url;

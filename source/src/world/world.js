@@ -7,6 +7,8 @@ import { Path } from './path.js';
 import { rng, hashStr, vnoise, fbm, GLSL_NOISE, GLSL_GRASS } from './noise.js';
 import { toon, glow, patchToon, TIME, RIM } from '../engine/materials.js';
 import { Builder, G, D, animate } from '../engine/model.js';
+import { themeOf } from '../data/themes.js';
+import { themedProps, themedRocks, themedScatter, themedHorizon, themedCrossings, themedFeatures, themedAmbient } from './themed.js';
 
 export const FIELD = { x0: -66, z0: -50, w: 132, h: 100, res: 0.5 };
 const FLAT_X = 54, FLAT_Z = 38;
@@ -84,6 +86,9 @@ export class Field {
         }
       }
     }
+    if (map.theme && map.theme !== 'grass') {
+      for (let i = 0; i < nx * nz; i++) wf[i] = Math.max(wf[i], PATH_HALF + 1.4 - pf[i]);
+    }
     this.pf = pf;
     this.wf = wf;
     const data = new Uint16Array(nx * nz * 4);
@@ -143,7 +148,8 @@ function gridCoords(min, fineMin, fineMax, max, fine, coarse) {
   return out;
 }
 
-function buildTerrain(field, sky) {
+function buildTerrain(field, sky, theme) {
+  const T = theme.terrain;
   const xs = gridCoords(-260, FIELD.x0, FIELD.x0 + FIELD.w, 260, 0.5, 4);
   const zs = gridCoords(-220, FIELD.z0, FIELD.z0 + FIELD.h, 220, 0.5, 4);
   const nx = xs.length, nz = zs.length;
@@ -177,13 +183,14 @@ function buildTerrain(field, sky) {
     uField: { value: field.texture },
     uFieldRect: { value: new THREE.Vector4(FIELD.x0, FIELD.z0, FIELD.w, FIELD.h) },
     uPathHalf: { value: PATH_HALF },
-    uGrassA: { value: GRASS_A },
-    uGrassB: { value: GRASS_B },
-    uGrassC: { value: GRASS_C },
-    uDirt: { value: new THREE.Color(0xe0bd82) },
-    uDirtDark: { value: new THREE.Color(0xa8784a) },
-    uStone: { value: new THREE.Color(0xa99f8e) },
-    uSand: { value: new THREE.Color(0xeedfa8) },
+    uGrassA: { value: new THREE.Color(T.a) },
+    uGrassB: { value: new THREE.Color(T.b) },
+    uGrassC: { value: new THREE.Color(T.c) },
+    uDirt: { value: new THREE.Color(T.dirt) },
+    uDirtDark: { value: new THREE.Color(T.dirtDark) },
+    uStone: { value: new THREE.Color(T.stone) },
+    uSand: { value: new THREE.Color(T.sand) },
+    uMode: { value: T.mode },
   };
   patchToon(mat, {
     rim: false,
@@ -200,7 +207,7 @@ function buildTerrain(field, sky) {
           '#include <common>',
           `#include <common>
 varying vec3 vWPos; varying vec3 vWN;
-uniform sampler2D uField; uniform vec4 uFieldRect; uniform float uPathHalf;
+uniform sampler2D uField; uniform vec4 uFieldRect; uniform float uPathHalf; uniform float uMode;
 uniform vec3 uDirt; uniform vec3 uDirtDark; uniform vec3 uStone; uniform vec3 uSand;
 ${GLSL_NOISE}
 ${GLSL_GRASS}`
@@ -208,6 +215,7 @@ ${GLSL_GRASS}`
         .replace(
           'vec4 diffuseColor = vec4( diffuse, opacity );',
           `vec4 diffuseColor = vec4( diffuse, opacity );
+vec3 tGlow = vec3(0.0);
 {
   vec2 fuv = (vWPos.xz - uFieldRect.xy) / uFieldRect.zw;
   vec4 fld = texture2D(uField, fuv);
@@ -232,11 +240,63 @@ ${GLSL_GRASS}`
   float sandK = 1.0 - smoothstep(0.1, 1.2, wd + en * 0.6);
   col = mix(col, uSand, sandK * (1.0 - pathK));
   col = mix(col, uSand * vec3(0.55, 0.62, 0.62), smoothstep(-0.2, -1.4, wd));
+  if (uMode > 0.5 && uMode < 1.5) {
+    // Magma Wastes: basalt with ash drifts, glowing fissures and an obsidian cobble road
+    float n1 = fbm(vWPos.xz * 0.06);
+    vec3 rock = mix(uGrassA, uGrassB, smoothstep(0.35, 0.7, n1));
+    rock = mix(rock, uGrassC, smoothstep(0.66, 0.86, vnoise(vWPos.xz * 0.21 + 3.1)) * 0.5);
+    float cr = abs(vnoise(vWPos.xz * 0.55 + 7.0) - 0.5) + abs(vnoise(vWPos.xz * 1.3) - 0.5) * 0.35;
+    float fis = (1.0 - smoothstep(0.006, 0.022, cr)) * smoothstep(0.56, 0.7, fbm(vWPos.xz * 0.03 + 11.0));
+    rock = mix(rock, vec3(0.07, 0.04, 0.04), fis * 0.85);
+    rock = mix(rock, mix(uStone, rock, 0.3), smoothstep(0.28, 0.42, slope));
+    float cob = vnoise(vWPos.xz * 2.2);
+    vec3 road = mix(uDirt, uDirtDark, smoothstep(0.45, 0.72, cob));
+    float seam = 1.0 - smoothstep(0.03, 0.09, abs(cob - 0.55));
+    road = mix(road, uDirtDark * 0.6, seam * 0.6);
+    float edgeL = smoothstep(uPathHalf - 0.45, uPathHalf - 0.1, pe) * pathK;
+    road = mix(road, vec3(0.1, 0.07, 0.07), edgeL);
+    vec3 c2 = mix(rock, road, pathK);
+    float nearL = 1.0 - smoothstep(0.0, 1.6, wd + en * 0.5);
+    c2 = mix(c2, uSand, nearL * (1.0 - pathK));
+    col = c2;
+    tGlow = vec3(1.0, 0.3, 0.05) * (fis * 0.9 * (1.0 - pathK) + edgeL * 0.08 + nearL * nearL * 0.6 * (1.0 - pathK));
+    tGlow *= 0.8 + 0.2 * sin(uTime * 1.5 + vWPos.x * 0.3 + vWPos.z * 0.2);
+  } else if (uMode > 1.5) {
+    // Clockwork Works: staggered riveted steel plates, brass panels, tread-plate walkway with hazard edges
+    vec2 q = vWPos.xz / 4.0;
+    q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5;
+    vec2 cell = floor(q); vec2 fq = fract(q);
+    float hs = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+    vec3 plate = mix(uGrassA, uGrassB, hs);
+    plate = mix(plate, uGrassC, step(0.94, hs));
+    float sd2 = min(min(fq.x, 1.0 - fq.x), min(fq.y, 1.0 - fq.y));
+    float seam2 = 1.0 - smoothstep(0.0, 0.035, sd2);
+    vec2 rc = abs(fq - 0.5);
+    float riv = 1.0 - smoothstep(0.028, 0.042, length(rc - vec2(0.43)));
+    plate *= 0.88 + vnoise(vWPos.xz * 0.9 + hs * 9.0) * 0.18;
+    plate = mix(plate, plate * 0.55, seam2);
+    plate = mix(plate, plate * 1.35 + 0.05, riv);
+    plate *= 1.0 - smoothstep(0.55, 0.8, fbm(vWPos.xz * 0.05 + 4.0)) * 0.25;
+    plate = mix(plate, mix(uStone, plate, 0.25), smoothstep(0.28, 0.42, slope));
+    float pathK2 = 1.0 - smoothstep(uPathHalf - 0.03, uPathHalf + 0.03, pd);
+    vec2 tq = fract(vWPos.xz * 1.6);
+    float tread = step(0.82, 1.0 - abs(tq.x - tq.y));
+    vec3 walk = mix(uDirt, uDirt * 1.3, tread * 0.6);
+    float edgeB = smoothstep(uPathHalf - 0.55, uPathHalf - 0.38, pd) * pathK2;
+    float stripe = step(0.5, fract((vWPos.x + vWPos.z) * 0.7));
+    walk = mix(walk, mix(vec3(0.08, 0.08, 0.09), vec3(0.98, 0.74, 0.16), stripe), edgeB);
+    vec3 c3 = mix(plate, walk, pathK2);
+    float nearC = 1.0 - smoothstep(0.0, 1.0, wd);
+    c3 = mix(c3, uSand, nearC * (1.0 - pathK2));
+    col = c3;
+    tGlow = vec3(1.0, 0.72, 0.18) * edgeB * stripe * 0.1;
+  }
   float cs = smoothstep(0.56, 0.63, fbm(vWPos.xz * 0.013 + vec2(uTime * 0.007, uTime * 0.004)));
   col *= 1.0 - cs * 0.15;
   diffuseColor.rgb = col;
 }`
-        );
+        )
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += tGlow;');
     },
   });
   const mesh = new THREE.Mesh(geo, mat);
@@ -417,7 +477,7 @@ void main(){
 const WATER_VERT = `
 varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const WATER_FRAG = `
-uniform sampler2D uField; uniform vec4 uFieldRect; uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uFoam;
+uniform sampler2D uField; uniform vec4 uFieldRect; uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uFoam; uniform float uKind; uniform float uGlow;
 uniform vec3 fogColor; uniform float fogNear; uniform float fogFar;
 varying vec3 vW;
 ${GLSL_NOISE}
@@ -427,12 +487,27 @@ void main(){
   if (wd > 0.05 || fuv.x < 0.0 || fuv.y < 0.0 || fuv.x > 1.0 || fuv.y > 1.0) discard;
   float depth = clamp(-wd / 3.0, 0.0, 1.0);
   vec3 c = mix(uShallow, uDeep, smoothstep(0.0, 1.0, depth));
-  float r = vnoise(vW.xz * 0.9 + vec2(uTime * 0.35, uTime * 0.2)) + vnoise(vW.xz * 1.7 - vec2(uTime * 0.25, -uTime * 0.3));
-  c += step(1.38, r) * 0.22 * vec3(0.8, 0.95, 1.0);
-  float foam = smoothstep(-0.55, -0.05, wd + sin(uTime * 1.6 + vW.x * 0.8 + vW.z * 0.6) * 0.12);
-  c = mix(c, uFoam, step(0.5, foam) * 0.9);
-  float sp = step(0.985, vnoise(vW.xz * 4.0 + uTime * 0.6));
-  c += sp * 1.6;
+  if (uKind > 0.5 && uKind < 1.5) {
+    // molten lava: dark crust plates drifting over glowing magma
+    vec2 fl = vW.xz * 0.35 + vec2(uTime * 0.05, uTime * 0.03);
+    float crust = smoothstep(0.5, 0.62, vnoise(fl) * 0.6 + vnoise(fl * 2.3 - uTime * 0.04) * 0.4);
+    vec3 hot = mix(uShallow, uFoam, smoothstep(0.6, 0.9, vnoise(vW.xz * 0.8 + uTime * 0.2)));
+    c = mix(hot * uGlow, uDeep * 0.3, crust);
+    c = mix(c, uFoam * uGlow, smoothstep(-0.6, -0.05, wd) * 0.7);
+    c *= 0.85 + 0.15 * sin(uTime * 2.0 + vW.x * 0.4);
+  } else if (uKind > 1.5) {
+    // coolant: glowing teal with slow ripples and bright edges
+    float rp = vnoise(vW.xz * 0.6 + vec2(uTime * 0.2, -uTime * 0.15));
+    c = mix(uDeep, uShallow, smoothstep(0.3, 0.8, rp) * (1.0 - depth * 0.6)) * uGlow;
+    c += step(0.5, smoothstep(-0.45, -0.05, wd)) * uFoam * 0.6;
+  } else {
+    float r = vnoise(vW.xz * 0.9 + vec2(uTime * 0.35, uTime * 0.2)) + vnoise(vW.xz * 1.7 - vec2(uTime * 0.25, -uTime * 0.3));
+    c += step(1.38, r) * 0.22 * vec3(0.8, 0.95, 1.0);
+    float foam = smoothstep(-0.55, -0.05, wd + sin(uTime * 1.6 + vW.x * 0.8 + vW.z * 0.6) * 0.12);
+    c = mix(c, uFoam, step(0.5, foam) * 0.9);
+    float sp = step(0.985, vnoise(vW.xz * 4.0 + uTime * 0.6));
+    c += sp * 1.6;
+  }
   float fd = length(cameraPosition - vW);
   c = mix(c, fogColor, smoothstep(fogNear, fogFar, fd));
   gl_FragColor = vec4(c, 1.0);
@@ -454,18 +529,30 @@ export class World {
     this.r = rng(hashStr(map.id));
     this.opts = opts;
     this.sky = SKIES[map.sky] || SKIES.day;
+    this.theme = themeOf(map);
     this.headless = !!opts.headless;
     if (this.headless) return;
+    const grassy = this.theme.id === 'grass';
     this._lights();
     this._sky();
-    this.terrain = buildTerrain(this.field, this.sky);
+    this.terrain = buildTerrain(this.field, this.sky, this.theme);
     this.group.add(this.terrain);
     this._water();
-    this._trees();
-    this._rocks();
+    if (grassy) {
+      this._trees();
+      this._rocks();
+    } else {
+      themedProps(this);
+      themedRocks(this);
+    }
     this._features();
-    this._grass(opts.grass ?? 1);
-    this._flowers();
+    if (grassy) {
+      this._grass(opts.grass ?? 1);
+      this._flowers();
+    } else {
+      themedScatter(this);
+      themedAmbient(this);
+    }
     this._structures();
   }
 
@@ -517,10 +604,11 @@ export class World {
     this.group.add(sky);
     this.skyMesh = sky;
 
-    // mountains far away
     const r = this.r;
+    if (this.theme.id !== 'grass') themedHorizon(this);
+    // mountains far away
     const mg = [];
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < (this.theme.id === 'grass' ? 26 : 0); i++) {
       const a = (i / 26) * Math.PI * 2 + r() * 0.2;
       const dist = 520 + r() * 260;
       const hgt = 90 + r() * 150;
@@ -529,12 +617,11 @@ export class World {
       mg.push(xf(colored(G.cone6, i % 3 === 0 ? 0x6f9a7a : 0x7fa889), { p: [x, hgt / 2 - 10, z], s: [rad, hgt, rad], r: [0, r() * 60, 0] }));
       mg.push(xf(colored(G.cone6, 0xf4f8ff), { p: [x, hgt - 10 - hgt * 0.14, z], s: [rad * 0.3, hgt * 0.29, rad * 0.3], r: [0, 0, 0] }));
     }
-    const mountains = new THREE.Mesh(mergeGeometries(mg), toon(0xffffff, { vc: true, flat: true, rim: false }));
-    this.group.add(mountains);
+    if (mg.length) this.group.add(new THREE.Mesh(mergeGeometries(mg), toon(0xffffff, { vc: true, flat: true, rim: false })));
 
     // stylised cumulus clouds
     this.clouds = [];
-    const cm = toon(0xffffff, { soft: true });
+    const cm = toon(this.theme.cloud, { soft: true });
     for (let i = 0; i < 26; i++) {
       const c = new THREE.Group();
       const n = 4 + Math.floor(r() * 5);
@@ -564,9 +651,11 @@ export class World {
         uField: { value: this.field.texture },
         uFieldRect: { value: new THREE.Vector4(FIELD.x0, FIELD.z0, FIELD.w, FIELD.h) },
         uTime: TIME,
-        uDeep: { value: new THREE.Color(0x1d6fd1) },
-        uShallow: { value: new THREE.Color(0x4fd0f0) },
-        uFoam: { value: new THREE.Color(0xf2fbff) },
+        uDeep: { value: new THREE.Color(this.theme.liquid.deep) },
+        uShallow: { value: new THREE.Color(this.theme.liquid.shallow) },
+        uFoam: { value: new THREE.Color(this.theme.liquid.foam) },
+        uKind: { value: { water: 0, lava: 1, coolant: 2 }[this.theme.liquid.kind] || 0 },
+        uGlow: { value: this.theme.liquid.glow || 1 },
         fogColor: { value: new THREE.Color(this.sky.fog) },
         fogNear: { value: 170 },
         fogFar: { value: 820 },
@@ -769,6 +858,10 @@ export class World {
     const place = (x, z, rad) => this.obstacles.push({ x, z, r: rad });
     const ground = (x, z) => this.height(x, z);
 
+    if (this.theme.id !== 'grass') {
+      themedFeatures(this, b);
+      themedCrossings(this, b);
+    }
     if (f.includes('fences')) {
       for (let k = 0; k < 6; k++) {
         const s = this._spot((u, v) => {
@@ -947,40 +1040,62 @@ export class World {
       gate.position.set(a.x + Math.sin(ang) * 2, this.height(a.x, a.z), a.z + Math.cos(ang) * 2);
       gate.rotation.y = ang;
       const b = new Builder(gate);
-      const stone = 0x9c9488, dark = 0x6f685f;
+      const GT = this.theme.gate;
+      const stone = GT.stone, dark = GT.dark;
       for (let i = 0; i < 9; i++) {
         const t = (i / 8) * Math.PI;
         const x = Math.cos(t) * 3.4, y = Math.sin(t) * 3.6 + 0.6;
         const m = b.p('box', i % 2 ? stone : dark, [x, y, 0], [1.1, 1.0, 1.2], [0, 0, t / D], { flat: true });
         b.a(m, 'float', { amp: 0.12, sp: 1.2, ph: i });
       }
-      b.p('hex', 0x8c8477, [0, 0.12, 0], [8, 0.3, 3.2]);
-      const ring = b.p('torus', 0xd56cff, [0, 2.6, 0], [5.6, 5.6, 2], null, { glow: 2.4 });
+      b.p('hex', GT.base, [0, 0.12, 0], [8, 0.3, 3.2]);
+      const ring = b.p('torus', GT.ring, [0, 2.6, 0], [5.6, 5.6, 2], null, { glow: 2.4 });
       b.a(ring, 'spin', { ax: 'z', sp: 0.7 });
       const disc = new THREE.Mesh(
         new THREE.CircleGeometry(2.7, 40),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8a3cff).multiplyScalar(1.2), transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(GT.disc).multiplyScalar(1.2), transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide })
       );
       disc.position.set(0, 2.6, 0);
       gate.add(disc);
-      const inner = b.p('torusThin', 0xffb8ff, [0, 2.6, 0], [3.6, 3.6, 3], null, { glow: 3 });
+      const inner = b.p('torusThin', GT.inner, [0, 2.6, 0], [3.6, 3.6, 3], null, { glow: 3 });
       b.a(inner, 'spin', { ax: 'z', sp: -1.4 });
       b.a(inner, 'pulse', { amp: 0.08, sp: 3 });
       this.group.add(gate);
       this.gates.push(gate);
       this.animated.push(gate);
     }
-    // Shape Core at the end of the first path
-    const end = this.paths[0].pts[this.paths[0].pts.length - 1];
+    // a Shape Core at every distinct road end (1.5 maps can have up to three exits)
+    this.cores = [];
+    this.coreCrystals = [];
+    this.coreOfPath = [];
+    for (const p of this.paths) {
+      const end = p.pts[p.pts.length - 1];
+      let k = this.cores.findIndex((c) => Math.hypot(c.position.x - end.x, c.position.z - end.z) < 3);
+      if (k < 0) {
+        k = this.cores.length;
+        this._buildCore(end);
+      }
+      this.coreOfPath.push(k);
+    }
+    this.core = this.cores[0];
+    this.coreCrystal = this.coreCrystals[0];
+    for (const p of this.paths) {
+      const a = p.pts[0];
+      this.obstacles.push({ x: a.x, z: a.z, r: 4.5 });
+    }
+  }
+
+  _buildCore(end) {
     const core = new THREE.Group();
     core.position.set(end.x, this.height(end.x, end.z), end.z);
     const b = new Builder(core);
-    b.p('hex', 0xcfc6b4, [0, 0.3, 0], [7, 0.6, 7], null, { flat: true });
-    b.p('hex', 0xe9e1cf, [0, 0.75, 0], [5.2, 0.4, 5.2], null, { flat: true });
+    const [cb1, cb2] = this.theme.coreBase;
+    b.p('hex', cb1, [0, 0.3, 0], [7, 0.6, 7], null, { flat: true });
+    b.p('hex', cb2, [0, 0.75, 0], [5.2, 0.4, 5.2], null, { flat: true });
     b.p('hex', 0x7fd6ff, [0, 0.98, 0], [4.2, 0.1, 4.2], null, { glow: 1.2 });
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      const pil = b.p('box', 0xe9e1cf, [Math.cos(a) * 3.3, 1.8, Math.sin(a) * 3.3], [0.6, 1.6, 0.6], [0, -a / D, 0]);
+      const pil = b.p('box', cb2, [Math.cos(a) * 3.3, 1.8, Math.sin(a) * 3.3], [0.6, 1.6, 0.6], [0, -a / D, 0]);
       b.a(pil, 'bob', { amp: 0.15, sp: 1.4, ph: i });
       const tip = b.p('oct', 0x7fe8ff, [Math.cos(a) * 3.3, 3.0, Math.sin(a) * 3.3], 0.5, null, { glow: 2 });
       b.a(tip, 'bob', { amp: 0.2, sp: 1.4, ph: i });
@@ -991,7 +1106,7 @@ export class World {
     const heart = b.p('ico', 0xffffff, [0, 4.2, 0], 0.9, null, { glow: 4 });
     b.a(heart, 'spin', { ax: 'x', sp: 1.2 });
     const r1 = b.g([0, 4.2, 0], [70, 0, 0]);
-    const ring1 = b.p('torusThin', 0x7fe8ff, [0, 0, 0], 4.2, null, { glow: 2.5, parent: r1 });
+    b.p('torusThin', 0x7fe8ff, [0, 0, 0], 4.2, null, { glow: 2.5, parent: r1 });
     b.a(r1, 'spin', { ax: 'y', sp: 0.9 });
     const r2 = b.g([0, 4.2, 0], [0, 0, 60]);
     b.p('torusThin', 0xffffff, [0, 0, 0], 5, null, { glow: 2, parent: r2 });
@@ -1000,15 +1115,16 @@ export class World {
       const s = b.p('tet', 0xbff6ff, [0, 4.2, 0], 0.6, null, { glow: 1.6 });
       b.a(s, 'orbit', { r: 3.2, sp: 1.1, ph: (i / 4) * 6.28, amp: 0.6 });
     }
-    this.core = core;
-    this.coreCrystal = crystal;
+    this.cores.push(core);
+    this.coreCrystals.push(crystal);
     this.group.add(core);
     this.animated.push(core);
     this.obstacles.push({ x: end.x, z: end.z, r: 4 });
-    for (const p of this.paths) {
-      const a = p.pts[0];
-      this.obstacles.push({ x: a.x, z: a.z, r: 4.5 });
-    }
+  }
+
+  // The Core a road leads to (leak effects play there).
+  coreFor(pathIndex) {
+    return this.cores ? this.cores[this.coreOfPath[pathIndex] ?? 0] || this.core : this.core;
   }
 
   update(dt, t) {

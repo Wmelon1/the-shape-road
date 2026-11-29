@@ -52,6 +52,33 @@ export class Audio {
     this.delay.connect(this.musicBus);
     this.applyVolumes();
     this._musicTimer = setInterval(() => this._tick(), 150);
+    if (this.wantTrack) this.setTrack(this.wantTrack);
+  }
+
+  // 1.5: stream a looping soundtrack file (lava / clockwork maps) through the music bus.
+  // null fades back to the generated score.
+  setTrack(url) {
+    this.wantTrack = url || null;
+    if (!this.ctx || this.trackUrl === this.wantTrack) return;
+    this.trackUrl = this.wantTrack;
+    const now = this.ctx.currentTime;
+    if (this.track) {
+      const old = this.track;
+      old.g.gain.cancelScheduledValues(now);
+      old.g.gain.setValueAtTime(old.g.gain.value, now);
+      old.g.gain.linearRampToValueAtTime(0, now + 1.2);
+      setTimeout(() => { old.el.pause(); old.el.src = ''; }, 1300);
+      this.track = null;
+    }
+    if (!url) return;
+    const el = new Audio(url);
+    el.loop = true;
+    const g = this.ctx.createGain();
+    g.gain.value = 0;
+    this.ctx.createMediaElementSource(el).connect(g).connect(this.musicBus);
+    g.gain.linearRampToValueAtTime(1.1, now + 2.5);
+    el.play().catch(() => {});
+    this.track = { el, g };
   }
 
   applyVolumes() {
@@ -187,7 +214,7 @@ export class Audio {
 
   // simple generative soundtrack
   _tick() {
-    if (!this.ctx || this.ctx.state !== 'running' || this.settings.music <= 0.001) return;
+    if (!this.ctx || this.ctx.state !== 'running' || this.settings.music <= 0.001 || this.track) return;
     const t = this.ctx.currentTime + 0.05;
     const s = this.step++;
     const boss = this.mood === 'boss';

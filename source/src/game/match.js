@@ -7,6 +7,7 @@ import { getMap, PATH_HALF, BOUNDS } from '../data/maps.js';
 import { MODES, genWave, hpScale, waveBonus, DEBUFFS } from '../data/modes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { TOWER_MAP, totalInvested, visLevel } from '../data/towers.js';
+import { SKIN_MAP } from '../data/skins.js';
 import { Enemy } from './enemy.js';
 import { Tower } from './tower.js';
 import { FX, NullFX } from './fx.js';
@@ -73,7 +74,8 @@ export class Match {
     this.rallyMul = 1;
     this.playerScale = 1 + 0.75 * (this.players.length - 1);
     // multi-path maps split the horde across shorter roads, so each enemy is a little frailer
-    this.mapHp = this.paths.length > 1 ? 0.8 : 1;
+    // split hordes are frailer; a map can override this (short multi-exit maps)
+    this.mapHp = this.map.hpMul ?? (this.paths.length >= 3 ? 0.7 : this.paths.length > 1 ? 0.8 : 1);
     this.hpMul = (mods.has('tough') ? 1.3 : 1) * this.playerScale * this.mapHp;
     this.baseEnemySpeed = mods.has('swift') ? 1.2 : 1;
     this.noSupport = mods.has('nosupport');
@@ -186,9 +188,10 @@ export class Match {
         const chk = this.canPlace(a.type, a.x, a.z, pid);
         if (!chk.ok) return this.notifyPlayer(pid, chk.reason);
         this.cash[pid] -= chk.cost;
-        const t = this._createTower(a.type, pid, a.x, a.z, { invested: chk.cost });
+        const skin = a.skin && SKIN_MAP[a.skin] && SKIN_MAP[a.skin].tower === a.type ? a.skin : null;
+        const t = this._createTower(a.type, pid, a.x, a.z, { invested: chk.cost, skin });
         this.stats.placed[pid] = (this.stats.placed[pid] || 0) + 1;
-        this.broadcast({ e: 'tw+', id: t.id, d: t.def.id, o: pid, x: +a.x.toFixed(2), z: +a.z.toFixed(2), l: 0, tm: t.targetMode });
+        this.broadcast({ e: 'tw+', id: t.id, d: t.def.id, o: pid, x: +a.x.toFixed(2), z: +a.z.toFixed(2), l: 0, tm: t.targetMode, sk: skin });
         break;
       }
       case 'upgrade': {
@@ -772,9 +775,8 @@ export class Match {
     for (const tr of this.traps) if (tr.view) animate(tr.view, { t });
     for (const w of this.walls) if (w.view) animate(w.view, { t });
     // the Shape Core reacts to remaining health
-    const core = this.world.coreCrystal;
-    if (core) {
-      const k = this.lives / this.maxLives;
+    const k = this.lives / this.maxLives;
+    for (const core of this.world.coreCrystals || []) {
       if (k < 0.3) core.material = toon(0xff8a9a, { emissive: 0xff2a4a, ei: 0.6 + Math.sin(t * 8) * 0.4, flat: true });
       else if (k < 0.6) core.material = toon(0xffd89a, { emissive: 0xffaa2a, ei: 0.7, flat: true });
     }
@@ -787,7 +789,7 @@ export class Match {
     switch (ev.e) {
       case 'tw+': {
         let t = this.towerById.get(ev.id);
-        if (remote && !t) t = this._createTower(ev.d, ev.o, ev.x, ev.z, { id: ev.id, level: ev.l, targetMode: ev.tm });
+        if (remote && !t) t = this._createTower(ev.d, ev.o, ev.x, ev.z, { id: ev.id, level: ev.l, targetMode: ev.tm, skin: ev.sk || null });
         if (t && vis) {
           fx.placeTower(t.pos, t.def.r);
           this.sfx('place', t.pos);
@@ -857,7 +859,7 @@ export class Match {
           this._cleanup();
         }
         if (vis) {
-          const c = this.world.core.position;
+          const c = (e ? this.world.coreFor(e.pathIndex) : this.world.core).position;
           fx.explosion({ x: c.x, y: 4, z: c.z }, 0xff4a6a, 0.8);
           fx.addShake(0.25);
           this.engine.flash(0.9, 0.1, 0.15, 0.35);

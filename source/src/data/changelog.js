@@ -1,7 +1,24 @@
-export const VERSION = '1.4 alpha';
-export const VERSION_ID = '1.4.0-alpha';
+export const VERSION = '1.5 alpha';
+export const VERSION_ID = '1.5.0-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.5 alpha',
+    date: '2026-11-29',
+    title: 'Fire, Gears and Style',
+    notes: [
+      { tag: 'New', text: '20 new maps! Ten Magma Wastes maps (basalt, lava rivers, geysers, obsidian spires, a volcano and a dragon skeleton) and ten Clockwork Works maps (riveted steel, coolant canals, giant turning gears, pistons, smokestacks and a clock tower).' },
+      { tag: 'New', text: 'Maps can now have up to 3 roads and up to 3 exits. Every exit has its own Shape Core, and leaks at any of them drain the same lives.' },
+      { tag: 'New', text: "Each new theme has its own soundtrack: 'Magma Map Soundtrack' and 'Clockwork Intrigue'." },
+      { tag: 'New', text: 'Tower skins! Every tower has a Common and a Rare skin, and ten towers also have Ultimate and Catastrophic skins. More Ultimate and Catastrophic skins arrive in 1.5.x. Skins only change looks, never stats.' },
+      { tag: 'New', text: 'Catastrophic skins are completely different towers: The Solar Eye (Solar Mirror Array, designed by a very special guest), Star Ranger, Galleon Deck, Aurora Phoenix, Celestial Lancer, Sakura Ronin, Event Horizon, Orbital Railgun, Supernova Reactor and Thunder Titan.' },
+      { tag: 'New', text: 'Skin Capsules: 150 Shards per roll or 10 for 1,350. Common 60%, Rare 28%, Ultimate 10%, Catastrophic 2%, with a Catastrophic guaranteed within 60 rolls. Duplicates refund Shards.' },
+      { tag: 'New', text: 'Equip skins from the new Skins collection or straight from the Loadout. Co-op partners see your skins.' },
+      { tag: 'New', text: 'The title easter egg now also hands out 99,999,999,999,999,999,999,999 Shards.' },
+      { tag: 'Change', text: 'The Weeping Statue is back to her original speed.' },
+      { tag: 'Change', text: 'The Play screen groups maps by theme and shows how many roads and exits each one has.' },
+    ],
+  },
   {
     version: '1.4 alpha',
     date: '2026-11-29',

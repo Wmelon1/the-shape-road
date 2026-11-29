@@ -11,7 +11,9 @@ import { TOWER_MAP, TOWERS, CATS } from './data/towers.js';
 import { ENEMIES } from './data/enemies.js';
 import { MODES } from './data/modes.js';
 import { MAPS, BOUNDS, getMap } from './data/maps.js';
-import { profile, save, applyMatchResult, markSeen } from './data/save.js';
+import { themeOf } from './data/themes.js';
+import { skinsScreen } from './ui/skins_screen.js';
+import { profile, save, applyMatchResult, markSeen, equippedSkin } from './data/save.js';
 import { VERSION_ID } from './data/changelog.js';
 import { createTransport, Session, PLAYER_COLORS, QUICKCHAT } from './net/net.js';
 import { buildTowerModel } from './models/towers.js';
@@ -201,6 +203,9 @@ export class App {
   showShop(focus) {
     this.setScreen(S.shopScreen(this, focus), 'showcase');
   }
+  showSkins(focus) {
+    this.setScreen(skinsScreen(this, focus), 'showcase');
+  }
   showCodex() {
     this.setScreen(S.codexScreen(this), 'showcase');
   }
@@ -293,7 +298,7 @@ export class App {
       if (def) {
         const lv = Array.isArray(level) ? level[i] : level;
         const L = lv === 'max' ? def.ups.length : Math.min(lv, def.ups.length);
-        m = buildTowerModel(id, L, { shadow: true });
+        m = buildTowerModel(id, L, { shadow: true, skin: o.skins ? o.skins[i] : undefined });
       } else {
         const ed = ENEMIES[id];
         m = buildEnemyModel(id, ed);
@@ -395,16 +400,16 @@ export class App {
     sc.dist = 14;
   }
 
-  showcaseTower(id, level) {
+  showcaseTower(id, level, skin = null) {
     const sc = this._ensureShowcase();
-    const key = `t${id}${level}`;
+    const key = `t${id}${level}${skin || ''}`;
     if (sc.key === key) return;
     const changed = sc.id !== id;
     sc.key = key;
     sc.id = id;
     sc.subject.children.forEach(disposeOwned);
     sc.subject.clear();
-    const m = buildTowerModel(id, level, { shadow: true });
+    const m = buildTowerModel(id, level, { shadow: true, skin: skin || undefined });
     sc.subject.add(m);
     sc.model = m;
     sc.pop = 0;
@@ -462,6 +467,7 @@ export class App {
 
   // ================================================================== matches
   disposeMatch() {
+    this.audio.setTrack(null);
     if (this.match) {
       this.match.dispose();
       this.match = null;
@@ -526,6 +532,7 @@ export class App {
     this.hover = new HoverInfo(this);
     this.applyGraphics();
     this.audio.setMood('match');
+    this.audio.setTrack(themeOf(m.map).music);
     this.hud.bannerShow(m.map.name, `${m.mode.name} · ${m.mode.waves === Infinity ? 'Endless' : m.mode.waves + ' waves'}`, m.mode.color);
     if (!this.coop) this.hud.chat.system('Tip: press 1–6 to pick a tower, Space to start the first wave, C for the free camera.');
     else this.hud.chat.system('Co-op match started. Enter to chat, V for quick chat, G to ping.');
@@ -715,10 +722,11 @@ export class App {
     this.audio.setMood('menu');
     if (this.hud) this.hud.bannerShow(result === 'won' ? 'VICTORY!' : 'DEFEAT', result === 'won' ? 'The Shape Core stands!' : 'The Shape Core has shattered…', result === 'won' ? '#ffd24a' : '#ff5a4a');
     if (result !== 'won' && this.match) {
-      const c = this.match.world.core;
-      this.match.fx.explosion({ x: c.position.x, y: 4, z: c.position.z }, 0x7fe8ff, 3);
-      this.match.fx.debris({ x: c.position.x, y: 4, z: c.position.z }, [new THREE.Color(0x8ff4ff), new THREE.Color(0xe9e1cf)], 40, 10, 0.5, 2.5);
-      c.visible = false;
+      for (const c of this.match.world.cores || [this.match.world.core]) {
+        this.match.fx.explosion({ x: c.position.x, y: 4, z: c.position.z }, 0x7fe8ff, 3);
+        this.match.fx.debris({ x: c.position.x, y: 4, z: c.position.z }, [new THREE.Color(0x8ff4ff), new THREE.Color(0xe9e1cf)], 40, 10, 0.5, 2.5);
+        c.visible = false;
+      }
     }
     setTimeout(() => {
       if (this.match !== m) return;
@@ -1018,7 +1026,7 @@ export class App {
             this.audio.play('error');
             return;
           }
-          this.act({ a: 'place', type: this.placing, x: p.x, z: p.z });
+          this.act({ a: 'place', type: this.placing, x: p.x, z: p.z, skin: equippedSkin(this.placing) });
           if (!e.shiftKey) this._clearPlacement();
           return;
         }
