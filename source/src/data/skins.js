@@ -17,24 +17,25 @@ export const ROLL_COST = 150;
 export const ROLL10_COST = 1350;
 export const PITY = 60; // a Catastrophic is guaranteed by this roll
 
-// Palette recolors: target hue (deg), saturation and lightness multipliers.
+// Palette themes (1.5.5): every colour of a tower is remapped onto four tones by lightness/saturation,
+// so even a Common skin reads as a completely different paint job.
 export const PALETTES = {
-  verdant: { hue: 122, s: 1.0, l: 1.0 },
-  frostbite: { hue: 196, s: 0.9, l: 1.12 },
-  ember: { hue: 14, s: 1.1, l: 1.0 },
-  midnight: { hue: 232, s: 0.85, l: 0.62 },
-  bubblegum: { hue: 328, s: 0.75, l: 1.18 },
-  gilded: { hue: 44, s: 1.0, l: 1.05 },
-  toxic: { hue: 92, s: 1.2, l: 1.05 },
-  royal: { hue: 276, s: 1.0, l: 0.95 },
-  sandstone: { hue: 36, s: 0.45, l: 1.12 },
-  arctic: { hue: 190, s: 0.35, l: 1.3 },
-  rust: { hue: 22, s: 0.7, l: 0.78 },
-  ocean: { hue: 176, s: 0.9, l: 0.95 },
-  shadow: { hue: 262, s: 0.4, l: 0.5 },
-  coral: { hue: 8, s: 0.8, l: 1.15 },
-  mint: { hue: 152, s: 0.5, l: 1.25 },
-  crimson: { hue: 350, s: 1.1, l: 0.8 },
+  verdant: { dark: 0x1f3a1f, mid: 0x3f7a35, light: 0xb8d88a, accent: 0xff9a2a },
+  frostbite: { dark: 0x1a3050, mid: 0x4a8ad0, light: 0xdff4ff, accent: 0x7fe8ff },
+  ember: { dark: 0x3a1010, mid: 0xb8301a, light: 0xffd2a0, accent: 0xffb020 },
+  midnight: { dark: 0x0c0e22, mid: 0x2a3070, light: 0x8a92c8, accent: 0xc0a0ff },
+  bubblegum: { dark: 0x6a2a5a, mid: 0xf07ab8, light: 0xffe0f0, accent: 0x7fe8ff },
+  gilded: { dark: 0x4a3410, mid: 0xc8962a, light: 0xfff0c0, accent: 0xff4a6a },
+  toxic: { dark: 0x1a2a10, mid: 0x6ad820, light: 0xe0ff8a, accent: 0xc060ff },
+  royal: { dark: 0x2a1240, mid: 0x6a2ab8, light: 0xe8d8ff, accent: 0xffcf4a },
+  sandstone: { dark: 0x5a4028, mid: 0xc8a070, light: 0xf4e4c4, accent: 0x2fa8b8 },
+  arctic: { dark: 0x4a6a80, mid: 0xc8e8f4, light: 0xffffff, accent: 0x2a8aff },
+  rust: { dark: 0x2a1a12, mid: 0x8a4a2a, light: 0xd8a880, accent: 0x4ac8a8 },
+  ocean: { dark: 0x0a2a3a, mid: 0x1a8a9a, light: 0xbff4f0, accent: 0xff7a5a },
+  shadow: { dark: 0x0a0a10, mid: 0x2a2a36, light: 0x6a6a80, accent: 0xff2a4a },
+  coral: { dark: 0x6a2a2a, mid: 0xff7a6a, light: 0xffe0d0, accent: 0x2ad0c0 },
+  mint: { dark: 0x1a5a4a, mid: 0x6adab0, light: 0xe8fff4, accent: 0xff8ab8 },
+  crimson: { dark: 0x2a0a12, mid: 0xa01a2a, light: 0xe8c8c8, accent: 0xffcf4a },
 };
 
 // [tower, common name, common palette, rare name, rare palette, rare kit]

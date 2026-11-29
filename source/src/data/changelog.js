@@ -1,7 +1,20 @@
-export const VERSION = '1.5.1 alpha';
-export const VERSION_ID = '1.5.1-alpha';
+export const VERSION = '1.5.5 alpha';
+export const VERSION_ID = '1.5.5-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.5.5 alpha',
+    date: '2026-11-30',
+    title: 'Glow Up',
+    notes: [
+      { tag: 'Change', text: 'Every skin got a major overhaul.' },
+      { tag: 'Change', text: 'Common skins now repaint the whole tower in a four-tone palette, so every one looks clearly different.' },
+      { tag: 'Change', text: 'Rare skins also reshape the tower (orbs become diamonds, crystals, cubes, pebbles, spikes or canisters) and carry much bigger kits: crowns with capes and banners, rune halos, radar rigs with drones, vines and mushrooms, horns and flames, ice crowns, moons and wings, smokestacks and gears.' },
+      { tag: 'Change', text: 'Ultimate skins are now bigger, over-the-top versions of their tower in a new material style, loaded with detail: oversized weapons, wings, crowns, orbiting parts and glowing bases.' },
+      { tag: 'Change', text: 'Catastrophic skins are bigger and far more detailed, each with a spinning ground sigil and orbiting shards. The Solar Eye stays exactly as designed.' },
+      { tag: 'Change', text: 'Boss and miniboss attacks that stun or curse your towers now strike only when they lose each quarter of their health (at 75%, 50% and 25%), not on a timer. Summons and self-buffs are unchanged.' },
+    ],
+  },
   {
     version: '1.5.1 alpha',
     date: '2026-11-29',

@@ -7,13 +7,15 @@ import { TOWERS, TOWER_MAP } from '../data/towers.js';
 import { profile, rollSkins, equipSkin, equippedSkin } from '../data/save.js';
 
 const KIT_NAMES = { regal: 'a royal crown and banners', arcane: 'orbiting runestones and a halo', tech: 'a radar dish, a light ring and a drone', nature: 'a flower crown, leaves and fireflies', infernal: 'horns, spikes and ember orbs', frost: 'an ice crown and a drifting snowflake', celestial: 'a moon, stars and a halo', steam: 'smokestacks and a turning gear' };
+const SHAPE_NAMES = { regal: 'diamond-cut', arcane: 'crystal-faceted', tech: 'blocky robot', nature: 'pebble', infernal: 'spiked', frost: 'ice-cut', celestial: 'star-faceted', steam: 'canister' };
 const STYLE_NAMES = { neon: 'Neon', porcelain: 'Porcelain', crystal: 'Crystal', obsidian: 'Obsidian', clockwork: 'Clockwork' };
 
 export function skinBlurb(s) {
   if (s.desc) return s.desc;
   const an = (w) => (/^[aeiou]/.test(w) ? 'An ' : 'A ') + w;
   if (s.rarity === 'common') return `${an(s.palette)} paint job.`;
-  if (s.rarity === 'rare') return `${an(s.palette)} recolor with ${KIT_NAMES[s.kit] || 'extra parts'}.`;
+  if (s.rarity === 'rare') return `${an(s.palette)} recolor, ${SHAPE_NAMES[s.kit] || 'reshaped'} parts and ${KIT_NAMES[s.kit] || 'extra parts'}.`;
+  if (s.rarity === 'ultimate') return `A bigger, over-the-top ${STYLE_NAMES[s.style] || s.style} remake loaded with extra detail.`;
   if (s.rarity === 'ultimate') return `Remade in the ${STYLE_NAMES[s.style] || s.style} style, with extra detail of its own.`;
   return '';
 }

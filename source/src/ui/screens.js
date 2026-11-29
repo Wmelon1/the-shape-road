@@ -482,7 +482,7 @@ export function codexScreen(app) {
           h('div.ld-desc', e.desc),
           h('div.ld-stats', [['Health', fmt(e.hp) + (e.boss || e.mini ? '' : ' (base)')], ['Speed', e.speed], ['Core damage', e.dmg >= 999 ? 'ALL' : e.dmg], ['Reward', '$' + e.reward], e.shield ? ['Shield', fmt(e.shield)] : null, !e.boss && !e.mini && e.wave < 99 ? ['First wave', e.wave] : null].filter(Boolean).map(([k, v]) => h('div.st', h('span', k), h('b', v)))),
           traits.length ? h('div.traits', traits.map((t) => h('span.trait', t))) : null,
-          abil.length ? h('div.abilities', h('b', 'Attacks'), abil.map((a) => h('div', '⚔ ' + a))) : null,
+          abil.length ? h('div.abilities', h('b', 'Attacks'), abil.map((a) => h('div', '⚔ ' + a)), (e.abilities || []).some((a) => ['stomp', 'snipe', 'meteorRain', 'curse'].includes(a.type)) ? h('div.ab-note', 'Tower attacks strike at 75%, 50% and 25% health.') : null) : null,
           e.phase2 ? h('div.abilities', h('b', 'Phase 2'), h('div', 'Becomes enraged below 50% health with new attacks.')) : null
         )
       )

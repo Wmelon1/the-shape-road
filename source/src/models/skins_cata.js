@@ -82,7 +82,8 @@ CATA.pellet = (b, L) => {
   const blaster = (hand, sd) => {
     const g = b.g([0, 0, 0.12], null, hand);
     b.a(g, 'recoil', { ax: 'z', amp: -0.18 });
-    b.p('box', 0xf2f2f8, [0, 0, 0.18], [0.16, 0.2, 0.42], null, { parent: g, gloss: true });
+    b.p('box', 0x4a3a8a, [0, 0, 0.16], [0.18, 0.22, 0.38], null, { parent: g, gloss: true });
+    b.p('box', 0x7fe8ff, [0, 0.115, 0.16], [0.06, 0.02, 0.3], null, { parent: g, glow: 2.2 });
     b.p('cyl', 0x4a4e66, [0, 0.02, 0.45], [0.09, 0.2, 0.09], [90, 0, 0], { parent: g });
     around(3, (a) => b.p('torusThin', 0x8a5cff, [0, 0.02, 0.32 + a * 0.03], [0.16, 0.16, 3], null, { parent: g, glow: 2 }));
     b.p('sphere', 0x7fe8ff, [0, 0.02, 0.56], 0.06, null, { parent: g, glow: 3 });
@@ -100,6 +101,28 @@ CATA.pellet = (b, L) => {
   for (let i = 0; i < (L >= 6 ? 5 : 3); i++) {
     const st = b.p('star4', 0xffffff, [0, 1.2 + i * 0.35, 0], 0.1, null, { glow: 3 });
     b.a(st, 'orbit', { r: 1.0 + i * 0.12, sp: -1.2, ph: i * 1.3, amp: 0.25 });
+  }
+  // 1.5.5 deluxe: hover board, shoulder boosters, chest star, a ringed giant planet and a comet trail
+  const board = b.g([0, -0.08, 0], null, yaw);
+  b.p('capsule', 0xf2f2f8, [0, 0, 0], [0.26, 1.9, 0.75], [0, 0, 90], { parent: board, gloss: true });
+  b.p('box', 0x8a5cff, [0, -0.12, 0], [1.6, 0.04, 0.5], null, { parent: board, glow: 2.2 });
+  for (const sd of [-1, 1]) {
+    const f = b.p('cone', 0x7fe8ff, [sd * 1.0, -0.02, 0], [0.18, 0.42, 0.18], [0, 0, sd * 90], { parent: board, glow: 2.6 });
+    b.a(f, 'pulse', { amp: 0.3, sp: 9, ph: sd });
+    const bo = b.g([sd * 0.75, 1.5, -0.32], null, yaw);
+    b.p('cyl', 0xd8dae6, [0, 0, 0], [0.24, 0.55, 0.24], null, { parent: bo, gloss: true });
+    b.p('cone', 0x8a5cff, [0, 0.38, 0], [0.24, 0.26, 0.24], null, { parent: bo });
+    const fl = b.p('cone', 0x7fe8ff, [0, -0.45, 0], [0.16, 0.4, 0.16], [180, 0, 0], { parent: bo, glow: 2.8 });
+    b.a(fl, 'pulse', { amp: 0.35, sp: 10, ph: sd });
+  }
+  b.p('star4', GOLD, [0, 1.42, 0.34], 0.22, null, { parent: yaw, glow: 2.4 });
+  const gp = b.g([0, 3.5, 0]);
+  b.a(gp, 'orbit', { r: 2.2, sp: 0.35, amp: 0.25 });
+  b.p('sphere', 0x5a8aff, [0, 0, 0], 0.48, null, { parent: gp, gloss: true });
+  b.p('torusThin', 0xffe08a, [0, 0, 0], [1.4, 1.4, 3], [70, 0, 20], { parent: gp, glow: 1.6 });
+  for (let i = 0; i < 7; i++) {
+    const c = b.p('star4', 0xffffff, [0, 2.4, 0], 0.17 - i * 0.017, null, { glow: 3 });
+    b.a(c, 'orbit', { r: 1.75, sp: 1.2, ph: -i * 0.18, amp: 0.1 });
   }
   return { yaw, muzzles };
 };
@@ -155,6 +178,26 @@ CATA.cannon = (b, L) => {
     b.p('sphere', 0xd8344a, [0, 0.3, 0], 0.1, null, { parent: par });
   }
   if (L >= 6) ring(b, GOLD, [0, 0.26, 0], 1.45, null, { thin: true, th: 2 });
+  // 1.5.5 deluxe: foremast, crow's nest, rigging, stern lanterns, bowsprit with a gilded figurehead, broadside guns, spray
+  b.p('cyl8', 0x5a3a22, [0, 1.55, 0.95], [0.07, 2.0, 0.07], null, { parent: ship });
+  const sail2 = b.g([0, 1.6, 1.0], null, ship);
+  b.a(sail2, 'swing', { ax: 'y', amp: 0.08, sp: 1.3, ph: 1 });
+  b.p('box', 0xf4efe2, [0, 0.05, 0.03], [1.0, 0.85, 0.04], [8, 0, 0], { parent: sail2 });
+  b.p('box', 0xd8344a, [0, 0.05, 0.06], [1.02, 0.14, 0.02], null, { parent: sail2 });
+  b.p('cyl', 0x8a5a34, [0, 2.7, -0.1], [0.45, 0.24, 0.45], null, { parent: ship });
+  b.p('torusThin', 0x5a3a22, [0, 2.84, -0.1], [0.48, 0.48, 3], [90, 0, 0], { parent: ship });
+  for (const sd of [-1, 1]) {
+    b.p('box', 0x3a2a1a, [sd * 0.3, 1.75, -0.6], [0.02, 0.02, 1.7], [-48, sd * 8, 0], { parent: ship });
+    b.p('box', 0x3a2a1a, [sd * 0.3, 1.75, 0.45], [0.02, 0.02, 1.7], [48, -sd * 8, 0], { parent: ship });
+    b.p('sphere', 0xffc23a, [sd * 0.45, 1.15, -1.22], 0.13, null, { parent: ship, glow: 2.6 });
+    for (let i = 0; i < 3; i++) b.p('cyl', 0x24262b, [sd * 0.63, 0.47, -0.65 + i * 0.6], [0.13, 0.3, 0.13], [0, 0, 90], { parent: ship });
+  }
+  b.p('cyl8', 0x5a3a22, [0, 0.85, 2.05], [0.05, 1.3, 0.05], [62, 0, 0], { parent: ship });
+  b.p('cone', GOLD, [0, 0.5, 1.95], [0.2, 0.55, 0.2], [75, 0, 0], { parent: ship, gloss: true });
+  for (let i = 0; i < 4; i++) {
+    const sp = b.p('sphere', 0xe8f8ff, [0, 0.32, 0], 0.2, null, { opacity: 0.75 });
+    b.a(sp, 'orbit', { r: 1.3, sp: 1.1, ph: i * 1.57, amp: 0.12 });
+  }
   return { yaw, muzzles: [muzzleAt(gun, [0, 0, 0.9])] };
 };
 
@@ -194,6 +237,20 @@ CATA.frost = (b, L) => {
     const h = b.g([0, 1.1, 0], [90, 0, 0], yaw);
     b.a(h, 'spin', { ax: 'z', sp: 0.6 });
     ring(b, 0xbff6ff, [0, 0, 0], 0.32, h, { thin: true, th: 2, glow: 2, rot: [0, 0, 0] });
+  }
+  // 1.5.5 deluxe: icicle crown, fanned tail, aurora arcs and drifting ice crystals
+  around(5, (a, i) => b.p('oct', 0xe8fbff, [Math.cos(a) * 0.2, 0.38, Math.sin(a) * 0.2 - 0.05], [0.07, 0.5 - (i % 2) * 0.14, 0.07], [-20, 0, 0], { parent: head, glow: 1.8 }));
+  for (let i = 0; i < 5; i++) b.p('oct', i % 2 ? 0xcff6ff : 0x9fe0ff, [(i - 2) * 0.2, -0.05, -0.8 - Math.abs(i - 2) * 0.06], [0.13, 1.0, 0.05], [-72, (i - 2) * 15, 0], { parent: yaw, gloss: true, glow: 1.2 });
+  const AUR2 = [0x6affc8, 0x7fb8ff, 0xc88aff, 0xff8ab8];
+  for (let i = 0; i < 4; i++) {
+    const arc = b.g([0, 0.2, 0], [0, i * 45, 0], yaw);
+    b.a(arc, 'spin', { sp: 0.35 + i * 0.1 });
+    b.p('arc', AUR2[i], [0, 0, 0], [2.5 + i * 0.3, 2.5 + i * 0.3, 1.6], null, { parent: arc, glow: 1.6, opacity: 0.75 });
+  }
+  for (let i = 0; i < 6; i++) {
+    const c = b.p('oct', 0xe8fbff, [0, 0.5, 0], [0.13, 0.32, 0.13], null, { glow: 1.6 });
+    b.a(c, 'orbit', { r: 1.7, sp: -0.7, ph: i * 1.05, amp: 0.4 });
+    b.a(c, 'spin', { sp: 2 });
   }
   return { yaw, muzzles: [muzzleAt(yaw, [0, 0, 0.5])] };
 };
@@ -243,6 +300,25 @@ CATA.prism = (b, L) => {
     b.a(w, 'flap', { ax: 'z', amp: 0.1, sp: 1.3, ph: sd > 0 ? 0 : 3.1 });
     for (let i = 0; i < 3; i++) b.p('leaf', 0xbfe0ff, [sd * (0.5 + i * 0.1), 0.2 - i * 0.2, 0], [0.3, 0.9 - i * 0.15, 1.2], [0, 0, sd * (-60 + i * 25)], { parent: w, glow: 1.5 });
   }
+  // 1.5.5 deluxe: crescent pauldrons, a crown of stars, a spinning constellation net and a comet
+  for (const sd of [-1, 1]) {
+    b.p('hemi', 0xe8e4ff, [sd * 0.62, 1.95, 0], [0.64, 0.42, 0.62], null, { parent: R.up, gloss: true });
+    b.p('star4', GOLD, [sd * 0.62, 2.2, 0.15], 0.13, null, { parent: R.up, glow: 2.4 });
+  }
+  around(5, (a) => b.p('star4', GOLD, [Math.cos(a) * 0.38, 0.66, Math.sin(a) * 0.38], 0.13, null, { parent: R.head, glow: 2.4 }));
+  const net = b.g([0, 1.3, 0], null, yaw);
+  b.a(net, 'spin', { sp: 0.25 });
+  const npts = [];
+  around(7, (a) => { const q = [Math.cos(a) * 1.7, Math.sin(a * 2) * 0.45, Math.sin(a) * 1.7]; npts.push(q); b.p('star4', 0xffffff, q, 0.15, null, { parent: net, glow: 3 }); });
+  for (let i = 0; i < 7; i++) {
+    const q = npts[i], w = npts[(i + 1) % 7];
+    const len = Math.hypot(w[0] - q[0], w[1] - q[1], w[2] - q[2]);
+    b.p('box', 0xbfe0ff, [(q[0] + w[0]) / 2, (q[1] + w[1]) / 2, (q[2] + w[2]) / 2], [0.03, 0.03, len], [-Math.asin((w[1] - q[1]) / len) * R2D, Math.atan2(w[0] - q[0], w[2] - q[2]) * R2D, 0], { parent: net, glow: 1.6 });
+  }
+  const comet = b.g([0, 3.7, 0]);
+  b.a(comet, 'orbit', { r: 2.3, sp: 0.9, amp: 0.3 });
+  b.p('ico1', 0xe8f6ff, [0, 0, 0], 0.22, null, { parent: comet, glow: 3 });
+  b.p('cone', 0x9fc8ff, [0, 0, -0.45], [0.17, 0.85, 0.17], [-90, 0, 0], { parent: comet, glow: 1.6, opacity: 0.7 });
   return { yaw, muzzles };
 };
 
@@ -280,6 +356,24 @@ CATA.blade = (b, L) => {
     // a little blossom tree on the dais
     b.p('cyl8', 0x5a3a2a, [0.9, y + 0.7, -0.6], [0.12, 1.4, 0.12], [0, 0, -10]);
     b.p('ico1', 0xffb8d0, [0.95, y + 1.5, -0.6], [0.8, 0.6, 0.8], null, { flat: true });
+  }
+  // 1.5.5 deluxe: a red torii gate, glowing stone lanterns, crossed scabbards and a petal storm
+  const tg = b.g([0, y, -1.25]);
+  for (const sd of [-1, 1]) b.p('cyl', 0xc8282a, [sd * 1.1, 1.45, 0], [0.2, 2.9, 0.2], null, { parent: tg });
+  b.p('box', 0x1a1424, [0, 2.95, 0], [3.0, 0.2, 0.3], null, { parent: tg });
+  b.p('box', 0xc8282a, [0, 2.62, 0], [2.6, 0.15, 0.22], null, { parent: tg });
+  b.p('box', 0xc8282a, [0, 2.78, 0], [0.18, 0.32, 0.18], null, { parent: tg });
+  for (const sd of [-1, 1]) {
+    const lx = sd * 1.25;
+    b.p('box', 0x8a8a86, [lx, y + 0.35, 0.85], [0.3, 0.7, 0.3]);
+    b.p('box', 0x8a8a86, [lx, y + 0.78, 0.85], [0.5, 0.12, 0.5]);
+    b.p('box', 0xffd27a, [lx, y + 0.94, 0.85], [0.24, 0.22, 0.24], null, { glow: 2.2 });
+    b.p('pyr', 0x6a6a66, [lx, y + 1.15, 0.85], [0.55, 0.28, 0.55]);
+    b.p('box', 0x1a1424, [sd * 0.18, 1.6, -0.42], [0.08, 1.3, 0.1], [0, 0, sd * 30], { parent: R.up });
+  }
+  for (let i = 0; i < 9; i++) {
+    const pt = b.p('leaf', i % 2 ? 0xffb8d0 : 0xffc8dc, [0, 0.8 + (i % 4) * 0.5, 0], [0.15, 0.22, 1], null, { glow: 1.3 });
+    b.a(pt, 'orbit', { r: 1.9 + (i % 3) * 0.3, sp: 0.6 + i * 0.08, ph: i * 0.7, amp: 0.5 });
   }
   return { yaw, muzzles: [muzzleAt(R.torso, [0, 0, 0.4])] };
 };
@@ -325,6 +419,20 @@ CATA.sage = (b, L) => {
     b.a(s, 'orbit', { r: 1.8 + i * 0.2, sp: 1.6 + i * 0.3, ph: i * 1.6, amp: 0.3 });
   }
   if (L >= 5) goldTrim(b, y + 0.02, 1.1);
+  // 1.5.5 deluxe: debris spiralling into the hole, a lensing ring, four floating obelisks and glowing robe trims
+  for (let i = 0; i < 7; i++) {
+    const rk = b.p('dod', 0x3a3038, [0, 0, 0], 0.16 + (i % 3) * 0.07, null, { parent: bh, flat: true });
+    b.a(rk, 'orbit', { r: 1.3 + (i % 3) * 0.35, sp: 1.8 - i * 0.15, ph: i * 0.9, amp: 0.15 });
+  }
+  b.p('torusThin', 0xffffff, [0, 0, 0], [3.4, 3.4, 2], [90, 0, 0], { parent: bh, glow: 1.2, opacity: 0.5 });
+  around(4, (a) => {
+    const ob = b.g([Math.cos(a) * 2.0, y + 1.3, Math.sin(a) * 2.0]);
+    b.a(ob, 'bob', { amp: 0.2, sp: 1.0, ph: a });
+    b.p('oct', 0x1a1230, [0, 0, 0], [0.42, 1.7, 0.42], null, { parent: ob, gloss: true });
+    b.p('box', 0xb98cff, [0, 0, 0.22], [0.08, 1.05, 0.02], null, { parent: ob, glow: 2 });
+  }, Math.PI / 4);
+  b.p('torusThin', 0xb98cff, [0, 0.4, 0], [1.3, 1.3, 3], [90, 0, 0], { parent: R.up, glow: 2 });
+  b.p('torusThin', 0xb98cff, [0, 1.0, 0], [0.9, 0.9, 3], [90, 0, 0], { parent: R.up, glow: 2 });
   return { yaw, muzzles: [muzzleAt(bh, [0, 0, 0])] };
 };
 
@@ -367,6 +475,20 @@ CATA.rail = (b, L) => {
     b.a(halo, 'spin', { ax: 'z', sp: 1.2 });
     ring(b, GOLD, [0, 0, 0], 0.75, halo, { thin: true, th: 2, glow: 1.6, rot: [0, 0, 0] });
   }
+  // 1.5.5 deluxe: lit launch pylons, a station ring, docking arms and an engine bell with exhaust
+  around(4, (a) => {
+    b.p('box', 0x3a3d44, [Math.cos(a) * 1.35, y + 0.9, Math.sin(a) * 1.35], [0.22, 1.8, 0.22]);
+    const lt = b.p('sphere', 0xff3a2a, [Math.cos(a) * 1.35, y + 1.86, Math.sin(a) * 1.35], 0.11, null, { glow: 3 });
+    b.a(lt, 'pulse', { amp: 0.6, sp: 4, ph: a });
+  }, Math.PI / 4);
+  const st = b.g([0, 0, -0.2], null, body);
+  b.a(st, 'spin', { ax: 'z', sp: 0.6 });
+  ring(b, 0xd8dde4, [0, 0, 0], 1.3, st, { thin: true, th: 4, gloss: true, rot: [0, 0, 0] });
+  around(4, (a) => b.p('box', 0x9aa0a8, [Math.cos(a) * 1.3, Math.sin(a) * 1.3, 0], [0.32, 0.32, 0.32], null, { parent: st, gloss: true }));
+  for (const sd of [-1, 1]) b.p('box', 0x4a4e56, [sd * 0.45, -0.38, 0.2], [0.08, 0.65, 0.08], [0, 0, sd * 30], { parent: body });
+  b.p('cone', 0xd8dde4, [0, 0, -0.75], [0.62, 0.6, 0.62], [-90, 0, 0], { parent: body, gloss: true });
+  const ex = b.p('cone', 0x2fe0ff, [0, 0, -1.2], [0.42, 0.65, 0.42], [-90, 0, 0], { parent: body, glow: 2.4 });
+  b.a(ex, 'pulse', { amp: 0.3, sp: 6 });
   return { yaw, muzzles: [muzzleAt(rail, [0, 0, 2.35])] };
 };
 
@@ -404,6 +526,19 @@ CATA.nova = (b, L) => {
   b.p('cyl', 0x3a3d44, [0, 0, 1.25], [0.5, 0.5, 0.5], [90, 0, 0], { parent: core, gloss: true });
   b.p('torusThin', 0xff7a1a, [0, 0, 1.5], [0.5, 0.5, 3], null, { parent: core, glow: 2.4 });
   if (L >= 5) goldTrim(b, y + 0.03, 1.3);
+  // 1.5.5 deluxe: four reactor pylons feeding plasma conduits into the core, warning beacons and a hazard ring
+  around(4, (a) => {
+    const x = Math.cos(a) * 1.6, z = Math.sin(a) * 1.6;
+    b.p('box', 0x3a3d44, [x, y + 1.15, z], [0.32, 2.3, 0.32]);
+    b.p('box', 0xffc24a, [x, y + 0.3, z], [0.34, 0.12, 0.34]);
+    b.p('box', 0xffc24a, [x, y + 1.9, z], [0.34, 0.12, 0.34]);
+    const lt = b.p('sphere', 0xff7a1a, [x, y + 2.42, z], 0.14, null, { glow: 3 });
+    b.a(lt, 'pulse', { amp: 0.5, sp: 5, ph: a });
+    b.p('cyl8', 0x9a7aff, [x * 0.62, y + 1.75, z * 0.62], [0.09, 1.3, 0.09], [Math.sin(a) * 62, 0, -Math.cos(a) * 62], { glow: 2.4 });
+  }, Math.PI / 4);
+  const hz = b.g([0, y + 0.06, 0]);
+  b.a(hz, 'spin', { sp: 0.5 });
+  around(14, (a, i) => b.p('box', i % 2 ? 0xffc24a : 0x24262b, [Math.cos(a) * 2.0, 0, Math.sin(a) * 2.0], [0.5, 0.04, 0.2], [0, -a * R2D, 0], { parent: hz }));
   return { yaw, muzzles: [muzzleAt(core, [0, 0, 1.6])] };
 };
 
@@ -439,5 +574,47 @@ CATA.storm = (b, L) => {
     b.a(f, 'pulse', { amp: 0.6, sp: 7 + i, ph: i });
   }
   if (L >= 6) goldTrim(b, y + 0.02, 1.1);
+  // 1.5.5 deluxe: a cloud throne, shoulder thunderheads, lightning striking from the storm and a thunder orb
+  const th = b.g([0, 0, -0.8], null, yaw);
+  for (let i = 0; i < 6; i++) b.p('sphere', i % 2 ? 0x8a96b4 : 0x6a7694, [Math.cos(i * 1.1) * 0.8, 1.1 + i * 0.32, -0.1], 0.72, null, { parent: th, soft: true });
+  for (const sd of [-1, 1]) {
+    const sc = b.g([sd * 0.72, 2.3, 0], null, R.up);
+    b.a(sc, 'bob', { amp: 0.06, sp: 1.5, ph: sd });
+    for (let i = 0; i < 3; i++) b.p('sphere', 0xc8d0e4, [sd * 0.1 * i, 0.15, (i - 1) * 0.22], 0.32, null, { parent: sc, soft: true });
+    b.p('blade', 0xfff2a0, [0, -0.22, 0], [0.06, 0.36, 0.06], null, { parent: sc, glow: 3 });
+  }
+  for (let i = 0; i < 4; i++) {
+    const bolt = b.g([Math.cos(i * 1.6) * 1.1, -1.5, Math.sin(i * 1.6) * 0.8], null, cloud);
+    b.a(bolt, 'pulse', { amp: 0.9, sp: 5 + i, ph: i });
+    for (let k = 0; k < 3; k++) b.p('blade', 0xfff2a0, [k % 2 ? 0.12 : -0.12, -k * 0.55, 0], [0.08, 0.6, 0.08], [0, 0, k % 2 ? 25 : -25], { parent: bolt, glow: 3 });
+  }
+  const orbh = b.p('ico1', 0x9fd0ff, [0, 0.2, 0.2], 0.32, null, { parent: R.hands[1], glow: 2.6 });
+  b.a(orbh, 'pulse', { amp: 0.2, sp: 6 });
   return { yaw, muzzles: [muzzleAt(cloud, [0, -0.4, 0])] };
 };
+
+// 1.5.5: every Catastrophic except The Solar Eye (kept exactly as designed) grows 20%, stands on a spinning
+// ground sigil and is circled by glowing shards in its own colour.
+const SIGIL = { pellet: 0x8a5cff, cannon: 0xffc23a, frost: 0x9ff6ff, prism: 0x9fb8ff, blade: 0xff8fb8, sage: 0xb98cff, rail: 0x2fe0ff, nova: 0xff7a1a, storm: 0xfff2a0 };
+for (const id of Object.keys(SIGIL)) {
+  const base = CATA[id];
+  CATA[id] = (b, L, raw, root) => {
+    const refs = base(b, L, raw, root);
+    if (refs.yaw) refs.yaw.scale.multiplyScalar(1.2);
+    const C = SIGIL[id];
+    const s1 = b.g([0, 0.08, 0]);
+    b.a(s1, 'spin', { sp: 0.4 });
+    b.p('ring', C, [0, 0, 0], [3.6, 1, 3.6], null, { parent: s1, glow: 1.8 });
+    around(12, (a) => b.p('box', C, [Math.cos(a) * 1.55, 0.01, Math.sin(a) * 1.55], [0.1, 0.02, 0.4], [0, -a * R2D, 0], { parent: s1, glow: 2.2 }));
+    const s2 = b.g([0, 0.1, 0]);
+    b.a(s2, 'spin', { sp: -0.6 });
+    ring(b, C, [0, 0, 0], 2.05, s2, { thin: true, th: 3, glow: 2, rot: [90, 0, 0] });
+    around(6, (a) => b.p('tri', C, [Math.cos(a) * 2.05, 0.02, Math.sin(a) * 2.05], [0.3, 0.3, 0.3], [-90, 0, -a * R2D], { parent: s2, glow: 2.2 }));
+    for (let i = 0; i < 5; i++) {
+      const sh = b.p('oct', C, [0, 1.2 + (i % 2) * 0.9, 0], [0.12, 0.34, 0.12], null, { glow: 2.4 });
+      b.a(sh, 'orbit', { r: 2.3, sp: 0.7, ph: i * 1.257, amp: 0.35 });
+      b.a(sh, 'spin', { sp: 2.5 });
+    }
+    return refs;
+  };
+}

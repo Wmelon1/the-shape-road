@@ -7,6 +7,9 @@ import { PATH_HALF } from '../data/maps.js';
 
 const _p = new THREE.Vector3();
 
+// Boss abilities that stun or slow towers (1.5.5: triggered by health quarters, not cooldowns).
+const TOWER_ATTACKS = new Set(['stomp', 'snipe', 'meteorRain', 'curse']);
+
 export class Enemy {
   constructor(match, defId, o = {}) {
     const def = ENEMIES[defId];
@@ -283,7 +286,24 @@ export class Enemy {
       this.summonCd = d.summon.cd;
       m.summon(this, d.summon.unit, d.summon.count);
     }
+    // 1.5.5: attacks that hit towers fire once per quarter of health lost (75%, 50%, 25%),
+    // rotating through the boss's current attack list; summons and self-buffs keep their timers.
+    if (this.abilities.length) {
+      this.nextQ = this.nextQ || 1;
+      while (this.nextQ < 4 && this.hp <= this.maxHp * (1 - this.nextQ * 0.25)) {
+        this.nextQ++;
+        this.pendingAttacks = (this.pendingAttacks || 0) + 1;
+      }
+      this.attackGap = Math.max(0, (this.attackGap || 0) - dt);
+      if (this.pendingAttacks > 0 && this.attackGap <= 0) {
+        const list = this.abilities.filter((a) => TOWER_ATTACKS.has(a.type));
+        if (list.length) m.bossAbility(this, list[(this.attackIdx = (this.attackIdx || 0) + 1) % list.length]);
+        this.pendingAttacks--;
+        this.attackGap = 1.5;
+      }
+    }
     for (const a of this.abilities) {
+      if (TOWER_ATTACKS.has(a.type)) continue;
       a.t -= dt;
       if (a.t <= 0) {
         // summoning waits until the boss is actually under attack
