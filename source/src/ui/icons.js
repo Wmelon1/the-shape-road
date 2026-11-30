@@ -70,3 +70,19 @@ export function pregenerate(ids, onProgress) {
     if (onProgress) onProgress((i + 1) / ids.length);
   });
 }
+
+// dev builds only: lets the browser console render skin contact sheets
+if (typeof __DEV__ !== "undefined" && __DEV__ && typeof window !== "undefined") {
+  window.__towerIcon = towerIcon;
+  // big uncached render from any side: __towerShot('pellet', 7, 'pellet.ultimate', { size: 400, ang: Math.PI })
+  window.__towerShot = (id, level, skin, o = {}) => {
+    setup();
+    const size = o.size || 400;
+    renderer.setSize(size, size, false);
+    const m = buildTowerModel(id, level, { shadow: false, skin: skin || undefined });
+    m.rotation.y = o.ang || 0;
+    const url = snap(m, 0, o.dist || 1);
+    renderer.setSize(160, 160, false);
+    return url;
+  };
+}

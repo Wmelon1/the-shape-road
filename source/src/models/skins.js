@@ -134,27 +134,84 @@ export function swapShapes(root, geoName) {
   });
 }
 
+// Bounding box of the solid parts only (light beams, glass and smoke would make towers look far taller).
+function solidBox(obj) {
+  obj.updateMatrixWorld(true);
+  const bx = new THREE.Box3(), t = new THREE.Box3();
+  obj.traverse((o) => {
+    if (!o.isMesh || !o.geometry) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (m && m.transparent && m.opacity < 0.95) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+    bx.union(t);
+  });
+  return bx.isEmpty() ? new THREE.Box3().setFromObject(obj) : bx;
+}
+
 function bounds(root, yaw) {
   root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root);
+  const box = solidBox(root);
   const top = new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2);
   const rad = Math.max(0.7, Math.min(1.9, Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2));
-  let yawTop = top.clone(), yawMid = top.clone().multiplyScalar(0.6);
+  let yawTop = top.clone(), yawMid = top.clone().multiplyScalar(0.6), back = null, headGroup = null, headTop = 0, torsoHalf = null;
+  let yawHalf = new THREE.Vector3(rad * 0.5, box.max.y * 0.5, rad * 0.5);
   if (yaw) {
     yaw.updateMatrixWorld(true);
-    const yb = new THREE.Box3().setFromObject(yaw);
+    const yb = solidBox(yaw);
     if (!yb.isEmpty()) {
       yawTop = yaw.worldToLocal(new THREE.Vector3((yb.min.x + yb.max.x) / 2, yb.max.y, (yb.min.z + yb.max.z) / 2));
       yawMid = yaw.worldToLocal(new THREE.Vector3((yb.min.x + yb.max.x) / 2, (yb.min.y + yb.max.y) / 2, (yb.min.z + yb.max.z) / 2));
+      const lo = yaw.worldToLocal(yb.min.clone()), hi = yaw.worldToLocal(yb.max.clone());
+      yawHalf = new THREE.Vector3(Math.abs(hi.x - lo.x) / 2, Math.abs(hi.y - lo.y) / 2, Math.abs(hi.z - lo.z) / 2);
+    }
+    // humanoids: crowns go on the actual head (not on a raised weapon), capes hang from the torso's back
+    let head = null, torso = null;
+    root.traverse((o) => {
+      if (!head && o.userData.skinAnchor === 'headOrb') head = o;
+      if (!torso && o.userData.skinAnchor === 'torso') torso = o;
+    });
+    if (head) { headGroup = head.parent; headTop = head.position.y + 0.5 * head.scale.y + 0.02; }
+    if (head) {
+      const hb = new THREE.Box3().setFromObject(head);
+      if (!hb.isEmpty()) yawTop = yaw.worldToLocal(new THREE.Vector3((hb.min.x + hb.max.x) / 2, hb.max.y + 0.02, (hb.min.z + hb.max.z) / 2));
+    }
+    if (!head && !yb.isEmpty()) {
+      // buildings and turrets: sit on the real surface under the middle, not on the bounding box of a flag or arm
+      const solid = [];
+      yaw.traverse((o) => { if (o.isMesh && !(o.material && o.material.transparent && o.material.opacity < 0.95)) solid.push(o); });
+      const o0 = new THREE.Vector3().setFromMatrixPosition(yaw.matrixWorld);
+      const ray = new THREE.Raycaster();
+      for (const [x, z] of [[(yb.min.x + yb.max.x) / 2, (yb.min.z + yb.max.z) / 2], [o0.x, o0.z]]) {
+        ray.set(new THREE.Vector3(x, yb.max.y + 1, z), new THREE.Vector3(0, -1, 0));
+        const hit = ray.intersectObjects(solid, false)[0];
+        if (hit) { yawTop = yaw.worldToLocal(hit.point.clone().add(new THREE.Vector3(0, 0.02, 0))); break; }
+      }
+    }
+    if (torso) {
+      const tb = new THREE.Box3().setFromObject(torso);
+      if (!tb.isEmpty()) {
+        yawMid = yaw.worldToLocal(new THREE.Vector3((tb.min.x + tb.max.x) / 2, (tb.min.y + tb.max.y) / 2, (tb.min.z + tb.max.z) / 2));
+        back = yaw.worldToLocal(new THREE.Vector3((tb.min.x + tb.max.x) / 2, tb.max.y, tb.min.z));
+        const lo = yaw.worldToLocal(tb.min.clone()), hi = yaw.worldToLocal(tb.max.clone());
+        torsoHalf = new THREE.Vector3(Math.abs(hi.x - lo.x) / 2, Math.abs(hi.y - lo.y) / 2, Math.abs(hi.z - lo.z) / 2);
+      }
     }
   }
-  return { box, top, rad, yawTop, yawMid, h: box.max.y };
+  return { box, top, rad, yawTop, yawMid, yawHalf, back, torsoHalf, h: box.max.y, head: headGroup, headTop };
+}
+
+// A group on top of the head when the tower has one (follows its bob and glance), else on top of the aiming part.
+function onTop(b, k, yaw, dy = 0, rot = null, dz = 0) {
+  if (k.head) return b.g([0, k.headTop + dy, dz], rot, k.head);
+  return b.g([k.yawTop.x, k.yawTop.y + dy, k.yawTop.z + dz], rot, yaw);
 }
 
 // ---------------------------------------------------------------- Rare kits (big)
 const KITS = {
   regal(b, k, yaw, A) {
-    const cr = b.g([k.yawTop.x, k.yawTop.y + 0.05, k.yawTop.z], null, yaw);
+    if (k.head) {
+    const cr = onTop(b, k, yaw, 0.03);
     b.p('cyl', GOLD, [0, 0.08, 0], [1.0, 0.2, 1.0], null, { parent: cr, gloss: true });
     around(7, (a, i) => {
       b.p('cone', GOLD, [Math.cos(a) * 0.48, 0.42, Math.sin(a) * 0.48], [0.18, 0.62, 0.18], null, { parent: cr, gloss: true });
@@ -162,10 +219,13 @@ const KITS = {
     });
     b.p('oct', A, [0, 0.35, 0.5], 0.2, null, { parent: cr, glow: 2.4 });
     // velvet cape on the aiming part
-    const cape = b.g([k.yawMid.x, k.yawTop.y * 0.85, k.yawMid.z - k.rad * 0.55], [10, 0, 0], yaw);
-    b.a(cape, 'swing', { ax: 'x', amp: 0.08, sp: 1.4 });
-    b.p('box', A, [0, -k.h * 0.26, 0], [k.rad * 0.62, k.h * 0.5, 0.05], null, { parent: cape });
-    b.p('box', GOLD, [0, -k.h * 0.51, 0.01], [k.rad * 0.64, 0.07, 0.06], null, { parent: cape, gloss: true });
+    if (k.back) {
+      const cape = b.g([k.back.x, k.back.y, k.back.z - 0.06], [8, 0, 0], yaw);
+      b.a(cape, 'swing', { ax: 'x', amp: 0.08, sp: 1.4 });
+      b.p('box', A, [0, -k.h * 0.26, 0], [k.rad * 0.62, k.h * 0.5, 0.05], null, { parent: cape });
+      b.p('box', GOLD, [0, -k.h * 0.51, 0.01], [k.rad * 0.64, 0.07, 0.06], null, { parent: cape, gloss: true });
+    }
+    }
     // banners, trims and finials
     for (const sd of [-1, 1]) {
       const x = sd * (k.rad + 0.35);
@@ -186,8 +246,10 @@ const KITS = {
       b.a(s, 'orbit', { r: k.rad + 0.55, sp: 0.9, ph: i * 1.257, amp: 0.2 });
       b.a(s, 'spin', { sp: 2 });
     }
-    for (const [y, r, sp] of [[0.4, 0.75, 0.8], [0.75, 1.05, -0.5]]) {
-      const halo = b.g([k.yawTop.x, k.yawTop.y + y, k.yawTop.z], [90, 0, 0], yaw);
+    for (const [y, r0, sp, tilt] of [[0.4, 0.75, 0.8, 22], [0.75, 1.05, -0.5, -22]]) {
+      // floating halos over a head; on buildings and turrets, gyroscope rings around the body
+      const r = k.head ? r0 : Math.min(2.1, Math.max(1.3, Math.max(k.yawHalf.x, k.yawHalf.z) * 2.1) + (r0 - 0.75));
+      const halo = k.head ? onTop(b, k, yaw, y, [90, 0, 0]) : b.g([k.yawMid.x, k.yawMid.y + (y - 0.55) * 0.6, k.yawMid.z], [90 + tilt, 0, 0], yaw);
       b.a(halo, 'spin', { ax: 'z', sp });
       b.p('torusThin', A, [0, 0, 0], [r, r, 2.4], null, { parent: halo, glow: 2 });
       around(8, (a) => b.p('box', A, [Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, 0], [0.06, 0.16, 0.03], [0, 0, a * R2D], { parent: halo, glow: 2.2 }));
@@ -203,19 +265,23 @@ const KITS = {
     around(3, (a) => b.p('oct', A, [Math.cos(a) * (k.rad + 0.25), 0.5, Math.sin(a) * (k.rad + 0.25)], [0.3, 0.95, 0.3], null, { gloss: true }), 0.3);
   },
   tech(b, k, yaw, A) {
-    const m = b.g([k.yawTop.x - 0.2, k.yawTop.y, k.yawTop.z - 0.2], null, yaw);
-    b.p('cyl8', 0x3a3d44, [0, 0.55, 0], [0.09, 1.1, 0.09], null, { parent: m });
-    const dish = b.g([0, 1.15, 0], null, m);
+    const mh = Math.min(3.4, Math.max(1.6, k.h * 0.95));
+    const m = b.g([-k.rad * 0.58, 0, -k.rad * 0.58]);
+    b.p('cyl8', 0x3a3d44, [0, mh / 2, 0], [0.1, mh, 0.1], null, { parent: m });
+    b.p('cyl', 0x4a4e56, [0, 0.12, 0], [0.32, 0.24, 0.32], null, { parent: m, gloss: true });
+    for (let i = 1; i <= 2; i++) b.p('torusThin', A, [0, mh * i / 3, 0], [0.2, 0.2, 2], [90, 0, 0], { parent: m, glow: 2 });
+    const dish = b.g([0, mh + 0.05, 0], null, m);
     b.a(dish, 'spin', { sp: 1.4 });
     b.p('hemi', 0xd8dde4, [0, 0, 0.1], [0.95, 0.3, 0.95], [-70, 0, 0], { parent: dish, gloss: true });
     b.p('cyl8', 0x3a3d44, [0, 0, 0.25], [0.04, 0.5, 0.04], [70, 0, 0], { parent: dish });
     b.p('sphere', A, [0, 0.12, 0.45], 0.1, null, { parent: dish, glow: 2.6 });
-    const blink = b.p('sphere', 0xff3a2a, [0, 1.2, 0], 0.08, null, { parent: m, glow: 3 });
+    const blink = b.p('sphere', 0xff3a2a, [0, mh + 0.1, 0], 0.08, null, { parent: m, glow: 3 });
     b.a(blink, 'pulse', { amp: 0.6, sp: 5 });
     // armour panels and a holo-screen
     around(6, (a) => b.p('box', 0x4a4e56, [Math.cos(a) * (k.rad + 0.08), 0.45, Math.sin(a) * (k.rad + 0.08)], [0.55, 0.7, 0.08], [0, -a * R2D + 90, 0], { gloss: true }));
     around(6, (a) => b.p('box', A, [Math.cos(a) * (k.rad + 0.13), 0.45, Math.sin(a) * (k.rad + 0.13)], [0.4, 0.06, 0.02], [0, -a * R2D + 90, 0], { glow: 2 }));
-    const scr = b.g([k.rad * 0.9, k.h * 0.7, 0.3], [0, -30, 0], yaw);
+    const scr = b.g([k.yawMid.x + Math.min(0.75, k.rad * 0.55), k.yawMid.y + 0.15, k.yawMid.z + 0.2], [0, -30, 0], yaw);
+    b.p('box', 0x3a3d44, [-0.3, -0.05, -0.05], [0.4, 0.05, 0.05], null, { parent: scr });
     b.p('box', A, [0, 0, 0], [0.7, 0.45, 0.02], null, { parent: scr, glow: 1.2, opacity: 0.6 });
     around(3, (a, i) => b.p('box', 0xffffff, [-0.2 + i * 0.2, (i - 1) * 0.08, 0.02], [0.12, 0.03, 0.01], null, { parent: scr, glow: 2 }));
     b.p('torusThin', A, [0, 0.16, 0], [k.rad * 2.4, k.rad * 2.4, 3], [90, 0, 0], { glow: 2 });
@@ -233,7 +299,7 @@ const KITS = {
       const a = i * 0.8, y = 0.2 + (i / 16) * k.h * 0.85, r = k.rad * (1 - i / 40);
       b.p('leaf', i % 3 ? 0x3a8a2e : 0x5ab83f, [Math.cos(a) * r, y, Math.sin(a) * r], [0.3, 0.5, 1], [-50, -a * R2D + 90, 0]);
     }
-    const cr = b.g([k.yawTop.x, k.yawTop.y + 0.05, k.yawTop.z], null, yaw);
+    const cr = onTop(b, k, yaw, 0.02);
     around(8, (a, i) => {
       b.p('sphere', i % 2 ? 0xff8fb8 : 0xffe066, [Math.cos(a) * 0.42, 0.1, Math.sin(a) * 0.42], 0.17, null, { parent: cr });
       b.p('leaf', 0x5ab83f, [Math.cos(a + 0.4) * 0.45, 0.04, Math.sin(a + 0.4) * 0.45], [0.18, 0.36, 1], [-80, -a * R2D, 0], { parent: cr });
@@ -252,7 +318,7 @@ const KITS = {
     }
   },
   infernal(b, k, yaw, A) {
-    const cr = b.g([k.yawTop.x, k.yawTop.y - 0.1, k.yawTop.z], null, yaw);
+    const cr = onTop(b, k, yaw, -0.12);
     for (const sd of [-1, 1]) {
       b.p('cone', 0x1a1010, [sd * 0.35, 0.3, 0], [0.22, 0.8, 0.22], [0, 0, sd * -35], { parent: cr, gloss: true });
       b.p('cone', 0x1a1010, [sd * 0.62, 0.72, 0], [0.14, 0.5, 0.14], [0, 0, sd * -75], { parent: cr, gloss: true });
@@ -269,7 +335,7 @@ const KITS = {
     b.p('ring', 0xff4a1a, [0, 0.06, 0], [k.rad * 2.6, 1, k.rad * 2.6], null, { glow: 2 });
   },
   frost(b, k, yaw, A) {
-    const cr = b.g([k.yawTop.x, k.yawTop.y, k.yawTop.z], null, yaw);
+    const cr = onTop(b, k, yaw, 0);
     around(9, (a, i) => b.p('oct', 0xcff6ff, [Math.cos(a) * 0.38, 0.25 + (i % 3) * 0.12, Math.sin(a) * 0.38], [0.12, 0.6 + (i % 3) * 0.22, 0.12], [Math.sin(a) * 18, 0, -Math.cos(a) * 18], { parent: cr, glow: 1.4 }));
     for (let i = 0; i < 3; i++) {
       const sf = b.p('star', 0xe8fbff, [0, k.h * 0.55 + i * 0.3, 0], 0.32, null, { glow: 2.2 });
@@ -290,12 +356,14 @@ const KITS = {
       const st = b.p('star4', 0xfff2b0, [0, k.h * 0.45 + (i % 3) * 0.35, 0], 0.2, null, { glow: 3 });
       b.a(st, 'orbit', { r: k.rad + 0.25 + (i % 3) * 0.2, sp: -0.9 - i * 0.12, ph: i * 1.05, amp: 0.2 });
     }
-    const halo = b.g([k.yawTop.x, k.yawTop.y + 0.3, k.yawTop.z - 0.2], null, yaw);
+    const halo = k.head ? onTop(b, k, yaw, 0.3, null, -0.25)
+      : b.g([k.yawMid.x, k.yawTop.y - 0.1, k.yawMid.z - k.yawHalf.z - 0.12], null, yaw);
     b.a(halo, 'spin', { ax: 'z', sp: 0.5 });
     b.p('torusThin', 0xfff2b0, [0, 0, 0], [1.1, 1.1, 2.4], null, { parent: halo, glow: 2.2 });
     around(12, (a) => b.p('box', 0xfff2b0, [Math.cos(a) * 0.7, Math.sin(a) * 0.7, 0], [0.05, 0.22, 0.03], [0, 0, a * R2D + 90], { parent: halo, glow: 2.4 }));
     for (const sd of [-1, 1]) {
-      const w = b.g([sd * k.rad * 0.4, k.h * 0.6, -k.rad * 0.4], null, yaw);
+      const wb = k.back ? [k.back.x, k.back.y - 0.15, k.back.z] : [k.yawMid.x, k.yawMid.y + k.yawHalf.y * 0.3, k.yawMid.z - k.yawHalf.z * 0.8];
+      const w = b.g([wb[0] + sd * 0.12, wb[1], wb[2] - 0.05], null, yaw);
       b.a(w, 'flap', { ax: 'z', amp: 0.12, sp: 1.4, ph: sd > 0 ? 0 : 3.14 });
       for (let i = 0; i < 4; i++) b.p('leaf', 0xfff6d8, [sd * (0.45 + i * 0.12), 0.25 - i * 0.18, -i * 0.04], [0.3, 0.9 - i * 0.14, 1.2], [0, 0, sd * (-60 + i * 22)], { parent: w, glow: 1.6 });
     }
@@ -362,14 +430,17 @@ const ULT = {
       }
     }
     for (const sd of [-1, 1]) {
-      const pod = b.g([sd * k.rad * 0.75, k.yawTop.y * 0.8, -0.1], null, Y);
+      // shoulder-mounted on the torso (or beside the turret body)
+      const pod = k.torsoHalf
+        ? b.g([k.yawMid.x + sd * (k.torsoHalf.x + 0.22), k.yawMid.y + k.torsoHalf.y * 0.75, k.yawMid.z - 0.05], null, Y)
+        : b.g([k.yawMid.x + sd * (k.yawHalf.x * 0.6 + 0.25), k.yawMid.y + 0.2, k.yawMid.z - 0.1], null, Y);
       b.p('box', 0x181826, [0, 0, 0], [0.5, 0.42, 0.7], null, { parent: pod, gloss: true });
       for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) b.p('cyl8', 0xff3af2, [(c - 0.5) * 0.22, (r - 0.5) * 0.2, 0.36], [0.08, 0.04, 0.08], [90, 0, 0], { parent: pod, glow: 2.6 });
     }
-    const crest = b.g([k.yawTop.x, k.yawTop.y, k.yawTop.z], null, Y);
+    const crest = onTop(b, k, Y, 0);
     b.p('box', 0x2af6ff, [0, 0.2, 0], [0.08, 0.5, 0.9], null, { parent: crest, glow: 2.4 });
     b.p('torusThin', 0x2af6ff, [0, -0.2, 0], [1.1, 1.1, 3], [90, 0, 0], { parent: crest, glow: 2.2 });
-    const back = b.g([0, k.yawTop.y * 0.6, -k.rad * 0.5], null, Y);
+    const back = k.back ? b.g([k.back.x, k.back.y - 0.4, k.back.z - 0.17], null, Y) : b.g([0, k.yawTop.y * 0.6, -k.rad * 0.5], null, Y);
     b.p('box', 0x181826, [0, 0, 0], [0.8, 0.9, 0.35], null, { parent: back, gloss: true });
     for (const sd of [-1, 1]) {
       b.p('cyl8', 0x2af6ff, [sd * 0.25, 0.65, 0], [0.06, 0.6, 0.06], null, { parent: back, glow: 2.2 });
@@ -411,7 +482,7 @@ const ULT = {
       b.a(w, 'flap', { ax: 'z', amp: 0.2, sp: 1.6, ph: sd > 0 ? 0 : 3.14 });
       for (let i = 0; i < 6; i++) b.p('oct', i % 2 ? 0xcff6ff : 0x9fe0ff, [sd * (0.45 + i * 0.28), 0.25 + i * 0.05, -i * 0.05], [0.16, 1.2 - i * 0.12, 0.07], [0, 0, sd * (70 - i * 9)], { parent: w, gloss: true, glow: i > 3 ? 1.5 : 0 });
     }
-    const ch = b.g([0, k.h + 0.9, 0]);
+    const ch = b.g([0, k.h + 0.55, 0]);
     b.a(ch, 'spin', { sp: 0.5 });
     around(10, (a, i) => b.p('oct', 0xe8f8ff, [Math.cos(a) * 1.0, -0.15 - (i % 3) * 0.15, Math.sin(a) * 1.0], [0.1, 0.42, 0.1], null, { parent: ch, glow: 1.8 }));
     ring(b, 0xbff0ff, [0, 0, 0], 1.05, ch, { thin: true, th: 2, glow: 1.6, rot: [90, 0, 0] });
@@ -499,6 +570,10 @@ const ULT = {
       const g2 = b.g([sd * (k.rad + 0.2), 2.3, 0.6], [0, 90, 0]);
       b.a(g2, 'spin', { ax: 'z', sp: -sd * 1.8 });
       b.p('gear', 0xa8682a, [0, 0, 0], [0.9, 0.9, 0.22], null, { parent: g2, gloss: true });
+      // axles and a brass strut so the gears are bolted on rather than floating
+      b.p('cyl', 0x44484f, [sd * (k.rad * 0.5 + 0.05), 1.2, 0], [0.18, k.rad + 0.1, 0.18], [0, 0, 90], { gloss: true });
+      b.p('cyl', 0x44484f, [sd * (k.rad * 0.55 + 0.1), 2.3, 0.6], [0.12, k.rad * 0.9 + 0.2, 0.12], [0, 0, 90], { gloss: true });
+      b.p('box', 0xa8682a, [sd * (k.rad + 0.1), 1.75, 0.3], [0.1, 1.25, 0.12], [28, 0, 0], { gloss: true });
     }
     const Y = refs.yaw;
     const cage = b.g([0, k.yawMid.y, 0], null, Y);
@@ -521,7 +596,7 @@ const ULT = {
   },
   storm(b, k, refs) {
     // Neon Tempest: a neon thundercloud halo, a ring of plasma bolts, conductor rods arcing at the base
-    const cl = b.g([0, k.h + 0.8, 0]);
+    const cl = b.g([0, k.h + 0.2, 0]);
     b.a(cl, 'spin', { sp: 0.4 });
     around(10, (a, i) => b.p('sphere', i % 2 ? 0x181826 : 0x22223a, [Math.cos(a) * 1.3, Math.sin(a * 2) * 0.15, Math.sin(a) * 1.3], 0.55, null, { parent: cl, soft: true }));
     around(10, (a) => b.p('blade', 0x2af6ff, [Math.cos(a) * 1.3, -0.55, Math.sin(a) * 1.3], [0.1, 0.5, 0.1], null, { parent: cl, glow: 2.8 }), 0.3);

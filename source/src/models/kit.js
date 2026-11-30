@@ -100,16 +100,19 @@ export function orbMan(b, parent, P = {}) {
   b.a(up, 'bob', { amp: 0.026 * s, sp: 2.1 });
   R.pelvis = orb(b, P.pelvis ?? col, [0, 1.14 * s, 0], [0.58 * s * k, 0.38 * s * k, 0.48 * s * k], up, po);
   const torso = b.g([0, 1.72 * s, 0], null, up);
+  torso.userData.skinAnchor = 'torso'; // skins hang capes / backpacks here
   b.a(torso, 'breathe', { amp: 0.028, sp: 2.1 });
   R.torso = torso;
   R.chest = orb(b, P.chest ?? col, [0, 0, 0], [0.84 * s * k, 0.74 * s * k, 0.66 * s * k], torso, po);
   const hs = P.hs ?? 0.86;
   const head = b.g([0, (2.17 + hs * 0.5) * s, 0.02 * s], null, up);
+  head.userData.skinAnchor = 'head'; // skins put crowns / horns / halos here
   R.head = head;
   b.a(head, 'glance', { ax: 'y', amp: 0.42, sp: 0.32, idle: true });
   b.a(head, 'float', { amp: 0.022 * s, sp: 1.6 });
   if (!P.noHead) {
     R.headOrb = orb(b, P.headCol ?? col, [0, 0, 0], hs * s, head, P.headGeo ? { geo: P.headGeo, flat: true } : po);
+    R.headOrb.userData.skinAnchor = 'headOrb';
     if (P.eyes !== false) R.eyes = (P.slit ? slitEyes : eyes)(b, head, { s: (s * hs) / 0.86, ...P.eye });
   }
   [-1, 1].forEach((sd, i) => {

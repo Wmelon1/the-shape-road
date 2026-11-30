@@ -6,7 +6,7 @@ crystal spirits. Play alone or with up to four friends over LAN.
 
 ![Gameplay](docs/screenshots/gameplay.jpg)
 
-> Current version: **1.5.5 alpha**. Windows 10/11, 64-bit. Rendered on the GPU with three.js inside Electron.
+> Current version: **1.5.6 alpha**. Windows 10/11, 64-bit. Rendered on the GPU with three.js inside Electron.
 
 ## Download
 

@@ -109,7 +109,7 @@ CATA.pellet = (b, L) => {
   for (const sd of [-1, 1]) {
     const f = b.p('cone', 0x7fe8ff, [sd * 1.0, -0.02, 0], [0.18, 0.42, 0.18], [0, 0, sd * 90], { parent: board, glow: 2.6 });
     b.a(f, 'pulse', { amp: 0.3, sp: 9, ph: sd });
-    const bo = b.g([sd * 0.75, 1.5, -0.32], null, yaw);
+    const bo = b.g([sd * 0.48, 1.55, -0.36], null, yaw);
     b.p('cyl', 0xd8dae6, [0, 0, 0], [0.24, 0.55, 0.24], null, { parent: bo, gloss: true });
     b.p('cone', 0x8a5cff, [0, 0.38, 0], [0.24, 0.26, 0.24], null, { parent: bo });
     const fl = b.p('cone', 0x7fe8ff, [0, -0.45, 0], [0.16, 0.4, 0.16], [180, 0, 0], { parent: bo, glow: 2.8 });

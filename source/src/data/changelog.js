@@ -1,7 +1,22 @@
-export const VERSION = '1.5.5 alpha';
-export const VERSION_ID = '1.5.5-alpha';
+export const VERSION = '1.5.6 alpha';
+export const VERSION_ID = '1.5.6-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.5.6 alpha',
+    date: '2026-11-30',
+    title: 'Fitting Room',
+    notes: [
+      { tag: 'Fix', text: 'Crowns, horns, flower and ice crowns and halos on character towers now sit on the head (and move with it) instead of floating above raised weapons or hats.' },
+      { tag: 'Fix', text: 'Royal Rare skins only put a crown and cape on characters, and the cape now hangs from the shoulders. Buildings keep the banners and gold trim.' },
+      { tag: 'Fix', text: "On turrets and buildings, crowns and horns rest on the real top of the tower instead of hovering over a flag or catapult arm." },
+      { tag: 'Fix', text: 'Celestial wings now attach to the back (they floated off the sides of the Nova Cannon), and the halo on turrets sits right behind the barrel.' },
+      { tag: 'Fix', text: 'Arcane Rare skins wrap turrets and buildings in spinning rings instead of hovering them high above.' },
+      { tag: 'Fix', text: 'Tech Rare skins: the radar mast stands on the base instead of sprouting out of missiles, the holo-screen sits next to the body, and the Lighthouse beam no longer makes the mast giant.' },
+      { tag: 'Fix', text: "Neon Trooper's rocket pods are mounted on its shoulders and its jetpack on its back. Star Ranger's boosters sit on its shoulders too." },
+      { tag: 'Fix', text: "Clockwork Nova's side gears are bolted on with axles, Neon Tempest's storm ring joins its cloud, and Crystal Wisp's chandelier hangs closer to its crown." },
+    ],
+  },
   {
     version: '1.5.5 alpha',
     date: '2026-11-30',

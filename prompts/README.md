@@ -16,6 +16,7 @@ They are kept verbatim (typos included) so the original intent can be reviewed l
 | 1.4 alpha: balance overhaul (bot review, bosses, economy, DPS display) | [1.4 alpha - balance overhaul.md](1.4%20alpha%20-%20balance%20overhaul.md) |
 | 1.5 alpha: 20 maps (lava, clockwork), tower skins + gacha | [1.5 alpha - maps and skins.md](1.5%20alpha%20-%20maps%20and%20skins.md) |
 | 1.5.5 alpha: skin overhaul, boss attacks every quarter of HP | [1.5.5 alpha - skin overhaul, boss quarters.md](1.5.5%20alpha%20-%20skin%20overhaul,%20boss%20quarters.md) |
+| 1.5.6 alpha: skin part positioning fixes | [1.5.6 alpha - skin positioning fixes.md](1.5.6%20alpha%20-%20skin%20positioning%20fixes.md) |
 
 ## Standing design rules gathered from these prompts
 
