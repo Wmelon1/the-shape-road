@@ -596,12 +596,14 @@ CATA.storm = (b, L) => {
 // 1.5.5: every Catastrophic except The Solar Eye (kept exactly as designed) grows 20%, stands on a spinning
 // ground sigil and is circled by glowing shards in its own colour.
 const SIGIL = { pellet: 0x8a5cff, cannon: 0xffc23a, frost: 0x9ff6ff, prism: 0x9fb8ff, blade: 0xff8fb8, sage: 0xb98cff, rail: 0x2fe0ff, nova: 0xff7a1a, storm: 0xfff2a0 };
-for (const id of Object.keys(SIGIL)) {
+for (const id of Object.keys(SIGIL)) addSigil(id, SIGIL[id]);
+
+// Wraps CATA[id] with the 20% growth, the spinning ground sigil and the orbiting shards (also used by skins_cata2.js).
+export function addSigil(id, C) {
   const base = CATA[id];
   CATA[id] = (b, L, raw, root) => {
     const refs = base(b, L, raw, root);
     if (refs.yaw) refs.yaw.scale.multiplyScalar(1.2);
-    const C = SIGIL[id];
     const s1 = b.g([0, 0.08, 0]);
     b.a(s1, 'spin', { sp: 0.4 });
     b.p('ring', C, [0, 0, 0], [3.6, 1, 3.6], null, { parent: s1, glow: 1.8 });

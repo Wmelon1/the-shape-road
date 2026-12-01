@@ -9,6 +9,8 @@ import { G } from '../engine/model.js';
 import { PALETTES } from '../data/skins.js';
 import { around, ring } from './kit.js';
 import { CATA } from './skins_cata.js';
+import { ULT2 } from './skins_ult2.js';
+import './skins_cata2.js'; // registers the 1.5.7 Catastrophic models into CATA
 
 const GOLD = 0xffcf4a;
 const R2D = 180 / Math.PI;
@@ -120,6 +122,41 @@ export function restyle(root, style) {
       if (_h.s > 0.3) return { c: _h.l > 0.45 ? 0xe0aa44 : 0xa8682a, o: { gloss: true } };
       return { c: _h.l > 0.45 ? 0xa4aab2 : 0x44484f, o: { gloss: true } };
     },
+    // gilded (1.5.7): polished gold on white marble, ruby accents, warm glows
+    gilded: (c, isGlow, hx) => {
+      c.getHSL(_h);
+      if (keep(_h) && _h.l > 0.5) return null;
+      if (isGlow) return { c: 0xfff0b0, glow: 2.4 };
+      if (main.includes(hx)) return { c: _h.l > 0.42 ? 0xffcf4a : 0xc8962a, o: { gloss: true } };
+      if (_h.s > 0.3) return { c: 0xd8344a, o: { gloss: true } };
+      return { c: _h.l > 0.4 ? 0xfaf7f0 : 0xd8d0c0, o: { gloss: true } };
+    },
+    // jade: carved green stone with gold inlay and soft green light
+    jade: (c, isGlow, hx) => {
+      c.getHSL(_h);
+      if (keep(_h) && _h.l > 0.5) return null;
+      if (isGlow) return { c: 0x8fffc0, glow: 2.4 };
+      if (main.includes(hx)) return { c: _h.l > 0.4 ? 0x3fbf7f : 0x1f7a4c, o: { gloss: true } };
+      if (_h.s > 0.3) return { c: 0xffcf4a, o: { gloss: true } };
+      return { c: _h.l > 0.45 ? 0xcfeedd : 0x1c3a2a, o: { gloss: true } };
+    },
+    // void: violet-black with glowing magenta and ice-blue seams
+    void: (c, isGlow, hx) => {
+      c.getHSL(_h);
+      if (keep(_h) && _h.l > 0.5) return null;
+      if (isGlow || (_h.s > 0.3 && !main.includes(hx) && _h.l > 0.45)) return { c: _h.h > 0.5 && _h.h < 0.75 ? 0x7fd8ff : 0xd070ff, glow: 2.4 };
+      if (main.includes(hx)) return { c: 0x2a1648, o: { gloss: true, emissive: 0x3a1a6a, ei: 0.35 } };
+      return { c: _h.l > 0.45 ? 0x3a2a5a : 0x0e0a18, o: { gloss: true } };
+    },
+    // candy: glossy sweets in pink, mint, lemon and sky blue
+    candy: (c, isGlow, hx) => {
+      c.getHSL(_h);
+      if (keep(_h) && _h.l > 0.5) return null;
+      if (isGlow) return { c: 0xfff08a, glow: 2.2 };
+      if (main.includes(hx)) return { c: _h.l > 0.42 ? 0xff8fc8 : 0xe0508f, o: { gloss: true } };
+      if (_h.s > 0.3) return { c: [0x7fe8c0, 0xfff08a, 0x8fd8ff][Math.floor(_h.h * 3) % 3], o: { gloss: true } };
+      return { c: _h.l > 0.45 ? 0xfff6fa : 0x8a4a7a, o: { gloss: true } };
+    },
   }[style];
   if (S) rewrite(root, S);
 }
@@ -155,9 +192,11 @@ function bounds(root, yaw) {
   const top = new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2);
   const rad = Math.max(0.7, Math.min(1.9, Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2));
   let yawTop = top.clone(), yawMid = top.clone().multiplyScalar(0.6), back = null, headGroup = null, headTop = 0, torsoHalf = null;
-  let yawHalf = new THREE.Vector3(rad * 0.5, box.max.y * 0.5, rad * 0.5);
+  let yawHalf = new THREE.Vector3(rad * 0.5, box.max.y * 0.5, rad * 0.5), yawY = 0, ys = 1;
   if (yaw) {
     yaw.updateMatrixWorld(true);
+    yawY = new THREE.Vector3().setFromMatrixPosition(yaw.matrixWorld).y;
+    ys = new THREE.Vector3().setFromMatrixScale(yaw.matrixWorld).y || 1;
     const yb = solidBox(yaw);
     if (!yb.isEmpty()) {
       yawTop = yaw.worldToLocal(new THREE.Vector3((yb.min.x + yb.max.x) / 2, yb.max.y, (yb.min.z + yb.max.z) / 2));
@@ -198,7 +237,7 @@ function bounds(root, yaw) {
       }
     }
   }
-  return { box, top, rad, yawTop, yawMid, yawHalf, back, torsoHalf, h: box.max.y, head: headGroup, headTop };
+  return { box, top, rad, yawTop, yawMid, yawHalf, yawY, ys, back, torsoHalf, h: box.max.y, head: headGroup, headTop };
 }
 
 // A group on top of the head when the tower has one (follows its bob and glance), else on top of the aiming part.
@@ -412,7 +451,14 @@ function shroud(b, m, len, rad, col, o = {}) {
   const { par, p } = m;
   b.p('cyl', col, [p.x, p.y, p.z - len / 2], [rad, len, rad], [90, 0, 0], { parent: par, gloss: true, ...o });
 }
-const exaggerate = (refs, s) => { if (refs.yaw && refs.yaw.scale) refs.yaw.scale.multiplyScalar(s); };
+// Grows the aiming part. Towers that don't aim hand back an empty group, which is left alone so parts placed
+// in root space stay where they belong.
+const exaggerate = (refs, s) => {
+  if (!refs.yaw || !refs.yaw.scale) return;
+  let solid = false;
+  refs.yaw.traverse((o) => { if (o.isMesh) solid = true; });
+  if (solid) refs.yaw.scale.multiplyScalar(s);
+};
 
 const ULT = {
   pellet(b, k, refs) {
@@ -633,6 +679,10 @@ const ULT = {
     }, Math.PI / 4);
   },
 };
+
+// 1.5.7: Ultimates for the other 29 towers live in skins_ult2.js and share these helpers.
+const ULT_HELP = { onTop, shroud, muz };
+for (const [id, f] of Object.entries(ULT2)) ULT[id] = (b, k, refs) => f(b, k, refs, ULT_HELP);
 
 // Builds a skinned tower. `fn` is the normal builder. Returns the refs like a builder would.
 export function buildSkinned(skin, fn, b, root, visL, rawL) {

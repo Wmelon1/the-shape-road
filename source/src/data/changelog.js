@@ -1,7 +1,19 @@
-export const VERSION = '1.5.6 alpha';
-export const VERSION_ID = '1.5.6-alpha';
+export const VERSION = '1.5.7 alpha';
+export const VERSION_ID = '1.5.7-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.5.7 alpha',
+    date: '2026-12-01',
+    title: 'Full Wardrobe',
+    notes: [
+      { tag: 'New', text: 'Every tower now has all four skins. The other 29 towers got their Ultimate and Catastrophic skins, for 58 new skins (156 in total).' },
+      { tag: 'New', text: 'Ultimate skins: bigger, over-the-top remakes in nine material styles, with four new ones (Gilded, Jade, Void and Candy). Think a six-winged Gilded Seraph, a Porcelain Shrine pavilion, a Neon Medusa with glowing tendrils and a Candy Chemist with a potion backpack.' },
+      { tag: 'New', text: "Catastrophic skins: a completely different tower each, with its own animations, growing as it levels up. Among them: a Pocket Volcano, a Tesla Spire, an Iron Sumo, a Firework Festival, a Great Stone Owl, a Hedgehog Fort, a Tide Moon, a Cursed Tome, a Flytrap Matriarch, a Dragon's Hoard, a Disco Stage, a Star Observatory, a War Elephant, a Workshop Bot, a Spirit Tree, a Mecha Bee, a space shuttle Launch Pad, a Fire Drake, a Gear Scarab, a Moon Centaur, a Kitsune, a Narwhal Cannon, a Snow Globe, a Thunderbird Totem, a Witch's Cauldron, a Minotaur Gladiator, a Potion Golem, a Kraken Warden and a stained-glass Rose Window." },
+      { tag: 'Change', text: 'Skin buttons in the loadout are coloured by rarity (Common grey, Rare blue, Ultimate purple, Catastrophic red) and say their rarity when you hover them.' },
+      { tag: 'Fix', text: 'Coloured accents that never showed now do: tower category colours on loadout, shop and build-bar cards, mode and lobby colours, and rarity colours on skin cards and gacha odds.' },
+    ],
+  },
   {
     version: '1.5.6 alpha',
     date: '2026-11-30',

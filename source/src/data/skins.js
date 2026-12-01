@@ -1,5 +1,5 @@
-// Tower skins (1.5). Every playable tower has a Common and a Rare skin; the first batch of ten towers also has
-// an Ultimate and a Catastrophic skin (the rest arrive in 1.5.x). Skins never change stats, only looks.
+// Tower skins (1.5). Every playable tower has a Common, Rare, Ultimate and Catastrophic skin (the Ultimate and
+// Catastrophic skins of the last 29 towers arrived in 1.5.7). Skins never change stats, only looks.
 //   Common       palette recolor
 //   Rare         recolor + an extra parts kit (crown, banners, runes, dish...)
 //   Ultimate     a whole new material style + tower-specific extras
@@ -81,7 +81,7 @@ const TABLE = [
   ['binder', 'Bone Warden', 'sandstone', 'Spirit Warden', 'frostbite', 'arcane'],
 ];
 
-// First batch of Ultimate + Catastrophic skins (models live in models/skins_*.js).
+// Ultimate + Catastrophic skins (models live in models/skins.js, skins_cata.js and skins_more.js).
 const BIG = {
   mirror: { ult: ['Porcelain Heliostat', 'porcelain'], cata: ['The Solar Eye', 'A black monolith with a burning eye. Its mirrors bounce the sunbeam around the rig before it fires. Designed by a very special guest.'] },
   pellet: { ult: ['Neon Trooper', 'neon'], cata: ['Star Ranger', 'A cosmic ranger in a bubble helmet with a jetpack and a ray blaster.'] },
@@ -93,6 +93,36 @@ const BIG = {
   rail: { ult: ['Crystal Spire', 'crystal'], cata: ['Orbital Railgun', 'A satellite cannon with solar wings and a coil-lit rail.'] },
   nova: { ult: ['Clockwork Nova', 'clockwork'], cata: ['Supernova Reactor', 'A caged star spinning inside gyroscope rings.'] },
   storm: { ult: ['Neon Tempest', 'neon'], cata: ['Thunder Titan', 'A storm-cloud titan with a lightning crown.'] },
+  // 1.5.7: the remaining towers
+  halo: { ult: ['Gilded Seraph', 'gilded'], cata: ['Rose Window', 'A floating stained-glass rose window. Every pane fires its own beam of coloured light.'] },
+  mortar: { ult: ['Brass Bombard', 'clockwork'], cata: ['Pocket Volcano', 'A tiny volcano that hurls lava bombs high across the map.'] },
+  volt: { ult: ['Neon Medusa', 'neon'], cata: ['Tesla Spire', 'A crackling Tesla coil crowned with a plasma sphere that arcs lightning from enemy to enemy.'] },
+  golem: { ult: ['Jade Colossus', 'jade'], cata: ['Iron Sumo', 'A giant clockwork sumo wrestler whose stomps shake the whole road.'] },
+  flak: { ult: ['Obsidian Skyguard', 'obsidian'], cata: ['Firework Festival', 'A festival stand that fills the sky with exploding fireworks.'] },
+  eye: { ult: ['Void Watcher', 'void'], cata: ['Great Stone Owl', 'An ancient stone owl with burning eyes that nothing can hide from.'] },
+  spike: { ult: ['Crystal Weaver', 'crystal'], cata: ['Hedgehog Fort', 'A giant armoured hedgehog that sheds its spines onto the road.'] },
+  gravity: { ult: ['Singularity Monk', 'void'], cata: ['Tide Moon', 'A moon on a stone pedestal whose tides drag enemies back down the road.'] },
+  hex: { ult: ['Neon Hexer', 'neon'], cata: ['Cursed Tome', 'A floating spellbook bound in chains, with a watching eye above its pages. Its curses tear shields apart.'] },
+  thorn: { ult: ['Jade Bramblelord', 'jade'], cata: ['Flytrap Matriarch', 'A colossal carnivorous plant that grows a thicket of snapping jaws across the road.'] },
+  mill: { ult: ['Gilded Estate', 'gilded'], cata: ["Dragon's Hoard", 'A sleeping dragon curled on a mountain of gold. It coughs up coins every wave.'] },
+  drum: { ult: ['Porcelain Taiko', 'porcelain'], cata: ['Disco Stage', 'A disco stage with speakers and a spinning mirror ball that pumps up nearby towers.'] },
+  beacon: { ult: ['Crystal Lighthouse', 'crystal'], cata: ['Star Observatory', 'A domed observatory whose giant telescope sweeps the sky.'] },
+  commander: { ult: ['Golden Warlord', 'gilded'], cata: ['War Elephant', 'A war elephant carrying a banner tower, trumpeting orders to every tower nearby.'] },
+  forge: { ult: ['Clockwork Foundry', 'clockwork'], cata: ['Workshop Bot', 'A six-armed workshop robot with a different tool in every hand.'] },
+  mender: { ult: ['Porcelain Shrine', 'porcelain'], cata: ['Spirit Tree', 'A glowing spirit tree whose lantern fruit heal the Core.'] },
+  hive: { ult: ['Neon Swarm', 'neon'], cata: ['Mecha Bee', 'A giant robot bumblebee with a gatling stinger.'] },
+  silo: { ult: ['Sugar Rush Silo', 'candy'], cata: ['Launch Pad', 'A space shuttle on its launch tower, firing volleys of homing rockets.'] },
+  bellows: { ult: ['Obsidian Furnace', 'obsidian'], cata: ['Fire Drake', 'A drake bursting out of the ground, breathing a cone of fire.'] },
+  thresher: { ult: ['Clockwork Reaper', 'clockwork'], cata: ['Gear Scarab', 'A golden scarab robot whose wings are buzzsaws.'] },
+  archer: { ult: ['Jade Longbow', 'jade'], cata: ['Moon Centaur', 'A star-maned centaur that fires comets from a crescent-moon bow.'] },
+  kunai: { ult: ['Neon Shinobi', 'neon'], cata: ['Kitsune', 'A nine-tailed fox spirit that flings blades of fox-fire.'] },
+  ballista: { ult: ['Clockwork Siege', 'clockwork'], cata: ['Narwhal Cannon', 'A giant narwhal that launches harpoons from its tusk.'] },
+  cryo: { ult: ['Crystal Cryovault', 'crystal'], cata: ['Snow Globe', 'A giant snow globe with a tiny frozen village inside that lobs ice bombs.'] },
+  gong: { ult: ['Porcelain Gong', 'porcelain'], cata: ['Thunderbird Totem', 'A thunderbird perched on a totem pole. Each wingbeat sends out a shockwave.'] },
+  tarpit: { ult: ['Magma Trebuchet', 'obsidian'], cata: ["Witch's Cauldron", 'A giant cauldron on chicken legs that ladles boiling tar onto the road.'] },
+  paladin: { ult: ['Gilded Crusader', 'gilded'], cata: ['Minotaur Gladiator', 'A minotaur gladiator swinging a huge double axe.'] },
+  alchemist: { ult: ['Candy Chemist', 'candy'], cata: ['Potion Golem', 'A walking glass flask full of bubbling potion that throws smaller flasks.'] },
+  binder: { ult: ['Void Jailer', 'void'], cata: ['Kraken Warden', 'A ghostly kraken whose spectral tentacles hold enemies in place.'] },
 };
 
 export const SKINS = [];

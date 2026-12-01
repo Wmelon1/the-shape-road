@@ -8,7 +8,7 @@ import { profile, rollSkins, equipSkin, equippedSkin } from '../data/save.js';
 
 const KIT_NAMES = { regal: 'a royal crown and banners', arcane: 'orbiting runestones and a halo', tech: 'a radar dish, a light ring and a drone', nature: 'a flower crown, leaves and fireflies', infernal: 'horns, spikes and ember orbs', frost: 'an ice crown and a drifting snowflake', celestial: 'a moon, stars and a halo', steam: 'smokestacks and a turning gear' };
 const SHAPE_NAMES = { regal: 'diamond-cut', arcane: 'crystal-faceted', tech: 'blocky robot', nature: 'pebble', infernal: 'spiked', frost: 'ice-cut', celestial: 'star-faceted', steam: 'canister' };
-const STYLE_NAMES = { neon: 'Neon', porcelain: 'Porcelain', crystal: 'Crystal', obsidian: 'Obsidian', clockwork: 'Clockwork' };
+const STYLE_NAMES = { neon: 'Neon', porcelain: 'Porcelain', crystal: 'Crystal', obsidian: 'Obsidian', clockwork: 'Clockwork', gilded: 'Gilded', jade: 'Jade', void: 'Void', candy: 'Candy' };
 
 export function skinBlurb(s) {
   if (s.desc) return s.desc;
@@ -16,7 +16,6 @@ export function skinBlurb(s) {
   if (s.rarity === 'common') return `${an(s.palette)} paint job.`;
   if (s.rarity === 'rare') return `${an(s.palette)} recolor, ${SHAPE_NAMES[s.kit] || 'reshaped'} parts and ${KIT_NAMES[s.kit] || 'extra parts'}.`;
   if (s.rarity === 'ultimate') return `A bigger, over-the-top ${STYLE_NAMES[s.style] || s.style} remake loaded with extra detail.`;
-  if (s.rarity === 'ultimate') return `Remade in the ${STYLE_NAMES[s.style] || s.style} style, with extra detail of its own.`;
   return '';
 }
 
@@ -125,9 +124,10 @@ export function skinsScreen(app, focus) {
 export function skinPicker(app, tower, onChange) {
   const skins = SKINS.filter((s) => s.tower === tower);
   const cur = equippedSkin(tower);
-  const chip = (label, id, color, have = true) => h('button.sk-chip' + (cur === id ? '.on' : '') + (have ? '' : '.locked'), {
+  // the chip text wears its rarity colour so players can tell Common from Catastrophic at a glance
+  const chip = (label, id, color, have = true, rarity = null) => h('button.sk-chip' + (cur === id ? '.on' : '') + (have ? '' : '.locked') + (rarity ? '.r-' + rarity : '.def'), {
     style: { '--rc': color },
-    title: have ? label : `${label} (not collected)`,
+    title: (rarity ? `${label} (${RARITIES[rarity].name})` : label) + (have ? '' : ' - not collected'),
     onclick: () => {
       if (!have) return app.showSkins(id);
       equipSkin(tower, id);
@@ -137,5 +137,5 @@ export function skinPicker(app, tower, onChange) {
   }, have ? label : '🔒 ' + label);
   return h('div.sk-picker', h('span.dl', 'Skin'),
     chip('Default', null, '#7a7f8c'),
-    skins.map((s) => chip(s.name, s.id, RARITIES[s.rarity].color, owned(s.id))));
+    skins.map((s) => chip(s.name, s.id, RARITIES[s.rarity].color, owned(s.id), s.rarity)));
 }
