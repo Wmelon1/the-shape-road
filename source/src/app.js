@@ -647,8 +647,14 @@ export class App {
         if (d.kind === 'boss' && boss) {
           hud.bannerShow(`⚠ ${boss.name} ⚠`, m.mode.waves === Infinity ? `Wave ${d.wave}` : 'FINAL BOSS', '#ff5a4a');
           this.audio.setMood('boss');
-        } else if (d.kind === 'mini' && boss) hud.bannerShow(`Wave ${d.wave}`, `Miniboss: ${boss.name}`, '#ffb347');
-        else hud.bannerShow(`Wave ${d.wave}`, null, '#ffffff', false);
+        } else if (d.kind === 'mini' && boss) {
+          hud.bannerShow(`Wave ${d.wave}`, `Miniboss: ${boss.name}`, '#ffb347');
+          if (d.title) hud.feedAdd(`Wave ${d.wave}: ${d.title}`, '#ffb347');
+        }
+        else if (d.title) {
+          hud.bannerShow(`Wave ${d.wave}`, d.title, d.color || '#ffffff', false);
+          hud.feedAdd(`Wave ${d.wave}: ${d.title}`, d.color || '#ffffff');
+        } else hud.bannerShow(`Wave ${d.wave}`, null, '#ffffff', false);
         if (d.kind !== 'boss') this.audio.setMood('match');
         break;
       }
@@ -895,10 +901,32 @@ export class App {
     this.select(null);
     this.placing = id;
     const def = TOWER_MAP[id];
-    const gm = buildTowerModel(id, 0, { shadow: false });
+    // 1.6: the preview is the tower you will actually get, in your equipped skin. Where it can be built it keeps the
+    // skin's own colours (slightly see-through); where it can't, it turns red.
+    const gm = buildTowerModel(id, 0, { shadow: false, skin: equippedSkin(id) || undefined });
     this.ghostOk = ghostMaterial(0x7dff9a, 0.55);
     this.ghostBad = ghostMaterial(0xff4a5a, 0.55);
-    gm.traverse((o) => { if (o.isMesh) { o.material = this.ghostOk; o.castShadow = false; } });
+    const looks = new Map();
+    gm.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = false;
+      const src = o.material;
+      let c = looks.get(src);
+      if (!c) {
+        const ud = src.userData; // skin bookkeeping can be circular, and clone() deep-copies userData through JSON
+        src.userData = {};
+        c = src.clone();
+        src.userData = ud;
+        c.onBeforeCompile = src.onBeforeCompile;
+        if (src.customProgramCacheKey) c.customProgramCacheKey = src.customProgramCacheKey;
+        c.transparent = true;
+        c.opacity = Math.min(src.opacity ?? 1, 0.8);
+        looks.set(src, c);
+      }
+      o.material = c;
+      o.userData.ghostLook = c;
+    });
+    this.ghostMats = [...looks.values(), this.ghostOk, this.ghostBad];
     this.ghost = gm;
     const range = def.base.range || 0;
     if (range) {
@@ -911,10 +939,11 @@ export class App {
       gm.add(disc, ring);
       this.ghostRange = [disc, ring];
     }
-    const foot = new THREE.Mesh(G.ring, glow(0xffffff, 2));
+    const foot = new THREE.Mesh(G.ring, glow(0x7dff9a, 2.2));
     foot.scale.setScalar(def.r * 2.2);
     foot.position.y = 0.14;
     gm.add(foot);
+    this.ghostFoot = foot;
     m.root.add(gm);
     this.audio.play('ui');
     this.hud && this.hud.setHint(`Placing ${def.name} · $${fmt(m.costOf(id))} · Left click to build · Shift to keep placing · Right click to cancel`);
@@ -922,7 +951,10 @@ export class App {
 
   _clearPlacement() {
     if (this.ghost && this.match) { this.match.root.remove(this.ghost); disposeOwned(this.ghost); }
+    if (this.ghostMats) for (const mt of this.ghostMats) mt.dispose();
+    this.ghostMats = null;
     this.ghost = null;
+    this.ghostFoot = null;
     this.ghostRange = null;
     this.placing = null;
     this.hud && this.hud.setHint('');
@@ -969,14 +1001,17 @@ export class App {
     const hits = this.raycaster.intersectObjects(m.towerGroup.children, true);
     for (const hit of hits) {
       const id = hit.object.userData.towerId;
-      if (id !== undefined && m.towerById.get(id)) return m.towerById.get(id);
+      const t = id !== undefined && m.towerById.get(id);
+      // only the tower itself counts: ground sigils, rings and orbiting parts (skins) spread far past its footprint,
+      // and treating those as the tower made clicking the ground beside a tower re-select it instead of closing the menu
+      if (t && Math.hypot(hit.point.x - t.x, hit.point.z - t.z) < t.def.r * 1.25 + 0.45) return t;
     }
-    // fallback: nearest tower to ground point
+    // fallback: a click right on a tower's footprint
     const p = this.mouse.ground;
-    let best = null, bd = 2.2;
+    let best = null, bd = Infinity;
     for (const t of m.towers) {
       const d = Math.hypot(t.x - p.x, t.z - p.z);
-      if (d < bd + t.def.r) { bd = d; best = t; }
+      if (d < t.def.r + 0.3 && d < bd) { bd = d; best = t; }
     }
     return best;
   }
@@ -1014,7 +1049,8 @@ export class App {
       if (!m || !m.live || this.view !== 'match' || this.screenEl) return;
       const d = this._downAt;
       this._downAt = null;
-      if (!d || Math.hypot(d.x - e.clientX, d.y - e.clientY) > 6) return;
+      // left drag does nothing else, so be forgiving about a hand that moves a little while clicking
+      if (!d || Math.hypot(d.x - e.clientX, d.y - e.clientY) > (d.b === 0 ? 14 : 6)) return;
       if (e.button === 0) {
         this._updateGround();
         if (e.altKey) return this._ping();
@@ -1210,10 +1246,10 @@ export class App {
       const p = this.mouse.ground;
       this.ghost.position.set(p.x, 0, p.z);
       const ok = m.canPlace(this.placing, p.x, p.z, this.localId).ok;
-      const mat = ok ? this.ghostOk : this.ghostBad;
       if (this.ghost.userData.ok !== ok) {
         this.ghost.userData.ok = ok;
-        this.ghost.traverse((o) => { if (o.isMesh && (o.material === this.ghostOk || o.material === this.ghostBad)) o.material = mat; });
+        this.ghost.traverse((o) => { if (o.isMesh && o.userData.ghostLook) o.material = ok ? o.userData.ghostLook : this.ghostBad; });
+        if (this.ghostFoot) this.ghostFoot.material = glow(ok ? 0x7dff9a : 0xff4a5a, 2.2);
       }
       this.ghost.rotation.y += dt * 0.5;
     }

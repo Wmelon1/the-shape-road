@@ -39,7 +39,7 @@ export const TOWERS = [
     ],
   },
   {
-    id: 'prism', name: 'Prism Lancer', cat: 'offense', cost: 875, price: 1500, r: 1.1, kind: 'beam',
+    id: 'prism', name: 'Prism Lancer', cat: 'offense', cost: 875, price: 1500, r: 1.1, kind: 'beam', limit: 4,
     desc: 'A crystal-clad orb knight whose lance focuses a beam. Damage ramps up the longer it stays locked on.',
     base: { dmg: 2.5, cd: 0.1, range: 11, air: true, ramp: 3, rampT: 3 },
     ups: [
@@ -115,7 +115,7 @@ export const TOWERS = [
     ],
   },
   {
-    id: 'sage', name: 'Starfall Sage', cat: 'offense', cost: 1750, price: 3000, r: 1.1, kind: 'meteor',
+    id: 'sage', name: 'Starfall Sage', cat: 'offense', cost: 1750, price: 3000, r: 1.1, kind: 'meteor', limit: 2,
     desc: 'A floating orb-folk stargazer who calls burning meteors from the sky. Ability: Starfall.',
     base: { dmg: 80, cd: 4.5, range: 20, splash: 5, burn: 10, meteors: 1, air: false },
     ability: { id: 'starfall', name: 'Starfall', cd: 50, minLevel: 2, desc: 'Rain 8 empowered meteors along the road in range.' },
@@ -154,7 +154,7 @@ export const TOWERS = [
     ],
   },
   {
-    id: 'flak', name: 'Skyguard Flak', cat: 'defense', cost: 550, price: 800, r: 1.1, kind: 'flak',
+    id: 'flak', name: 'Skyguard Flak', cat: 'defense', cost: 550, price: 800, r: 1.1, kind: 'flak', limit: 5,
     desc: 'Anti-air specialist. Deals triple damage to flying enemies, but its shells only graze ground enemies (40% damage).',
     base: { dmg: 8, cd: 0.6, range: 14, air: true, airMul: 3, groundMul: 0.4, splash: 1.5, proj: 'flak', pspd: 70 },
     ups: [

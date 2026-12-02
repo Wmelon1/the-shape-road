@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { World } from '../world/world.js';
 import { getMap, PATH_HALF, BOUNDS } from '../data/maps.js';
-import { MODES, genWave, hpScale, waveBonus, DEBUFFS } from '../data/modes.js';
+import { MODES, genWave, hpScale, waveBonus, DEBUFFS, coopFor } from '../data/modes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { TOWER_MAP, totalInvested, visLevel } from '../data/towers.js';
 import { SKIN_MAP } from '../data/skins.js';
@@ -62,7 +62,11 @@ export class Match {
     this.maxLives = Math.max(1, Math.round(this.mode.lives * (mods.has('glass') ? 0.25 : 1)));
     this.lives = this.maxLives;
     this.cash = {};
-    const startCash = Math.round(this.mode.cash * (mods.has('poor') ? 0.6 : 1));
+    this.coop = coopFor(this.players.length);
+    this.econMul = this.coop.econ;
+    this.towerCap = this.coop.cap;
+    this._bountyFrac = {};
+    const startCash = Math.round(this.mode.cash * (mods.has('poor') ? 0.6 : 1) * this.econMul);
     for (const p of this.players) this.cash[p.id] = startCash;
     this.state = 'pre';
     this.wave = 0;
@@ -72,7 +76,7 @@ export class Match {
     this.debuffs = [];
     this.rallyT = 0;
     this.rallyMul = 1;
-    this.playerScale = 1 + 0.75 * (this.players.length - 1);
+    this.playerScale = this.coop.hp;
     // multi-path maps split the horde across shorter roads, so each enemy is a little frailer
     // split hordes are frailer; a map can override this (short multi-exit maps)
     this.mapHp = this.map.hpMul ?? (this.paths.length >= 3 ? 0.7 : this.paths.length > 1 ? 0.8 : 1);
@@ -174,9 +178,16 @@ export class Match {
     for (const t of this.towers) if (Math.hypot(t.x - x, t.z - z) < t.def.r + r + 0.05) return { ok: false, reason: 'Overlaps a tower', cost };
     if (def.limit) {
       const n = this.towers.filter((t) => t.owner === pid && t.def.id === defId).length;
-      if (n >= def.limit) return { ok: false, reason: `Limit reached (${def.limit})`, cost };
+      if (n >= def.limit) return { ok: false, reason: `${def.name} limit reached (${def.limit})`, cost };
     }
+    if (this.towerCap && this.towersOf(pid) >= this.towerCap) return { ok: false, reason: `Tower cap reached (${this.towerCap})`, cost };
     return { ok: true, cost };
+  }
+
+  towersOf(pid, defId) {
+    let n = 0;
+    for (const t of this.towers) if (t.owner === pid && (!defId || t.def.id === defId)) n++;
+    return n;
   }
 
   // Every player action funnels through here (local UI on host, or from the network).
@@ -299,7 +310,8 @@ export class Match {
         const path = g.path >= 0 ? g.path : alt++ % this.paths.length;
         const def = ENEMIES[g.unit];
         const mul = def.boss || def.mini ? (g.hpMul || 1) * this.hpMul * (this.debuffs.includes('hides') ? 1.2 : 1) : hs;
-        this.spawnQueue.push({ t: this.time + g.delay + i * g.gap, unit: g.unit, path, hpMul: mul });
+        // returning minibosses keep their first-appearance strength, pay a smaller bounty and don't take the boss bar
+        this.spawnQueue.push({ t: this.time + g.delay + i * g.gap, unit: g.unit, path, hpMul: mul, rewardMul: g.rewardMul, quiet: !!g.reprise });
       }
     }
     this.spawnQueue.sort((a, b) => a.t - b.t);
@@ -314,7 +326,7 @@ export class Match {
       }
     }
     const special = info.groups.find((g) => g.special);
-    this.broadcast({ e: 'wave', w: n, k: info.kind, b: special ? special.unit : null });
+    this.broadcast({ e: 'wave', w: n, k: info.kind, b: special ? special.unit : null, t: info.title || null, c: info.color || null });
   }
 
   _applyDebuffs() {
@@ -331,7 +343,7 @@ export class Match {
     if (this.wavePaid) return;
     this.wavePaid = true;
     this.stats.waves = Math.max(this.stats.waves, this.wave);
-    const bonus = Math.round(waveBonus(this.modeId, this.wave) * this.incomeMul);
+    const bonus = Math.round(waveBonus(this.modeId, this.wave) * this.incomeMul * this.econMul);
     for (const p of this.players) this.addCash(p.id, bonus, null, false);
     for (const t of this.towers) {
       const s = t.st;
@@ -367,7 +379,8 @@ export class Match {
     const e = new Enemy(this, unit, o);
     this.enemies.push(e);
     this.enemyById.set(e.id, e);
-    if (e.boss || e.mini) {
+    if (o.rewardMul) e.reward = Math.max(1, Math.round(e.reward * o.rewardMul));
+    if ((e.boss || e.mini) && !o.quiet) {
       this.boss = e;
       if (this.isHost) this.broadcast({ e: 'bossin', id: e.id, u: unit });
     }
@@ -396,7 +409,13 @@ export class Match {
     if (e.mini) this.stats.miniKills++;
     if (src) src.kills++;
     // rewards: every player earns the bounty
-    for (const p of this.players) this.addCash(p.id, e.reward, null, false);
+    // co-op splits the bounty economy: each player earns a share (whole dollars, the change carries over)
+    for (const p of this.players) {
+      const acc = (this._bountyFrac[p.id] || 0) + e.reward * this.econMul;
+      const whole = Math.floor(acc);
+      this._bountyFrac[p.id] = acc - whole;
+      if (whole) this.addCash(p.id, whole, null, false);
+    }
     // clover idols
     let best = null, bv = 0;
     for (const t of this.towers) {
@@ -697,7 +716,7 @@ export class Match {
     } else if (this.state === 'wave') {
       while (this.spawnQueue.length && this.spawnQueue[0].t <= this.time) {
         const q = this.spawnQueue.shift();
-        this.spawnEnemy(q.unit, { path: q.path, hpMul: q.hpMul });
+        this.spawnEnemy(q.unit, { path: q.path, hpMul: q.hpMul, rewardMul: q.rewardMul, quiet: q.quiet });
       }
       if (this.autoSkip && !this.spawnQueue.length && this.wave < this.mode.waves && this.waveInfo.kind !== 'boss' && this.enemies.length) {
         this._payWave();
@@ -870,7 +889,7 @@ export class Match {
       }
       case 'wave':
         if (remote) this.wave = ev.w;
-        this.notify('wave', { wave: ev.w, kind: ev.k, boss: ev.b });
+        this.notify('wave', { wave: ev.w, kind: ev.k, boss: ev.b, title: ev.t, color: ev.c });
         this.sfx(ev.k === 'boss' ? 'bosswave' : 'wave');
         break;
       case 'clear':

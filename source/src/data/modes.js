@@ -1,6 +1,7 @@
 // Game modes + deterministic wave generator.
 import { ENEMIES } from './enemies.js';
 import { rng } from '../world/noise.js';
+import { directWave, wavePlan } from './waves.js';
 
 export const MODES = {
   easy: {
@@ -42,6 +43,17 @@ export const MODES = {
 
 export const MODE_ORDER = ['easy', 'normal', 'hard', 'cata', 'endless'];
 
+// 1.6 co-op scaling, by number of players: enemy health (bosses and minibosses too), each player's share of
+// starting cash / wave bonuses / bounties, and how many towers each player may have on the field.
+export const COOP = [
+  null,
+  { hp: 1, econ: 1, cap: 40 },
+  { hp: 1.2, econ: 0.7, cap: 30 },
+  { hp: 1.3, econ: 0.55, cap: 25 },
+  { hp: 1.4, econ: 0.45, cap: 20 },
+];
+export const coopFor = (n) => COOP[Math.max(1, Math.min(4, n | 0))];
+
 export const DEBUFFS = [
   { id: 'fog', name: 'Foggy Lenses', desc: 'Tower range -12%', icon: '🌫️' },
   { id: 'rust', name: 'Rusted Gears', desc: 'Tower fire rate -12%', icon: '⚙️' },
@@ -79,15 +91,18 @@ export function waveBonus(modeId, w) {
   return Math.round(base + lin * w + quad * w * w);
 }
 
+// When an enemy joins the Endless mix (older families retire as stronger ones arrive).
+function endlessUnlock(e) {
+  if (e.mode === 'normal') return 6 + e.wave * 0.8;
+  if (e.mode === 'hard') return 18 + e.wave * 0.8;
+  if (e.mode === 'cata') return 45 + e.wave;
+  return e.wave;
+}
 function endlessPool(w) {
   const out = [];
   for (const e of Object.values(ENEMIES)) {
     if (e.child || e.boss || e.mini) continue;
-    let unlock = e.wave;
-    if (e.mode === 'normal') unlock = 6 + e.wave * 0.8;
-    else if (e.mode === 'hard') unlock = 18 + e.wave * 0.8;
-    else if (e.mode === 'cata') unlock = 45 + e.wave;
-    // older families retire as the stronger ones arrive
+    const unlock = endlessUnlock(e);
     let retire = 999;
     if (e.mode === 'easy') retire = 34;
     else if (e.mode === 'normal') retire = 60;
@@ -105,81 +120,52 @@ const ENDLESS_BOSSES = [
 ];
 const ENDLESS_MINIS = ['grandbloblet', 'briarbrute', 'grandgear', 'mainspring', 'ironclad', 'hydra', 'weeping', 'pharaoh'];
 
-/**
- * Returns { groups:[{unit,count,gap,delay,path,hpMul?}], kind:'normal'|'mini'|'boss' }
- * path: -1 = alternate across all paths, otherwise path index.
- */
-export function genWave(modeId, w, seed, pathCount = 1) {
+// Bosses and minibosses scheduled for a wave.
+function specialAt(modeId, w, seed) {
   const M = MODES[modeId];
-  const r = rng((seed * 7919 + w * 104729) >>> 0);
-  let budget = M.budget[0] + M.budget[1] * w + M.budget[2] * w * w;
-  let pool;
-  if (modeId === 'endless') pool = endlessPool(w).map((x) => x.e);
-  else pool = Object.values(ENEMIES).filter((e) => e.mode === M.enemies && !e.child && !e.boss && !e.mini && e.wave <= w);
-  const groups = [];
-  let kind = 'normal';
-  const isFinal = w === M.waves;
-  let special = [];
-  let specialMul = 1;
   if (modeId === 'endless') {
     if (w % 25 === 0) {
       const k = (w / 25 - 1) % ENDLESS_BOSSES.length;
       const cycle = Math.floor((w / 25 - 1) / ENDLESS_BOSSES.length);
-      special = [ENDLESS_BOSSES[k].id];
-      specialMul = ENDLESS_BOSSES[k].mul * Math.pow(2.2, cycle);
-      kind = 'boss';
-    } else if (w % 10 === 0) {
-      const idx = Math.min(ENDLESS_MINIS.length - 1, Math.floor(w / 10) - 1 + Math.floor(r() * 2));
-      special = [ENDLESS_MINIS[idx % ENDLESS_MINIS.length]];
-      specialMul = Math.max(1, endlessScale(w) / 6);
-      kind = 'mini';
+      return { kind: 'boss', special: [ENDLESS_BOSSES[k].id], specialMul: ENDLESS_BOSSES[k].mul * Math.pow(2.2, cycle) };
     }
-  } else if (isFinal) {
-    special = [M.boss];
-    kind = 'boss';
-  } else if (M.minis && M.minis[w]) {
-    special = M.minis[w];
-    kind = 'mini';
+    if (w % 10 === 0) {
+      const r = rng((seed * 7919 + w * 104729) >>> 0);
+      const idx = Math.min(ENDLESS_MINIS.length - 1, Math.floor(w / 10) - 1 + Math.floor(r() * 2));
+      return { kind: 'mini', special: [ENDLESS_MINIS[idx % ENDLESS_MINIS.length]], specialMul: Math.max(1, endlessScale(w) / 6) };
+    }
+    return { kind: 'normal', special: [] };
   }
-  if (kind === 'boss') budget *= 0.45;
-  else if (kind === 'mini') budget *= 0.65;
+  if (w === M.waves) return { kind: 'boss', special: [M.boss], specialMul: 1 };
+  if (M.minis && M.minis[w]) return { kind: 'mini', special: M.minis[w], specialMul: 1 };
+  return { kind: 'normal', special: [] };
+}
 
-  // choose featured types
-  const sorted = [...pool].sort((a, b) => b.wave - a.wave);
-  const fresh = sorted.filter((e) => e.wave >= w - 2);
-  const want = Math.min(pool.length, 1 + (w >= 4 ? 1 : 0) + (w >= 12 ? 1 : 0) + (w >= 8 && r() < 0.4 ? 1 : 0));
-  const chosen = [];
-  if (fresh.length && modeId !== 'endless') chosen.push(fresh[0]);
-  let guard = 0;
-  while (chosen.length < want && guard++ < 50) {
-    const e = pool[Math.floor(r() * pool.length)];
-    if (!chosen.includes(e)) chosen.push(e);
-  }
-  if (!chosen.length && pool.length) chosen.push(pool[0]);
-  // weights: heavier enemies get slightly larger shares
-  const weights = chosen.map((e) => 0.7 + r() * 0.6);
-  const wsum = weights.reduce((a, b) => a + b, 0);
-  const parts = chosen.map((e, i) => ({ e, share: (budget * weights[i]) / wsum }));
-  parts.sort((a, b) => a.e.threat - b.e.threat);
-  let delay = 0;
-  const maxPer = Math.max(8, Math.floor(70 / chosen.length));
-  for (const p of parts) {
-    let count = Math.max(1, Math.round(p.share / Math.max(0.3, p.e.threat)));
-    count = Math.min(count, maxPer);
-    let gap = Math.max(0.3, 0.95 - w * 0.012);
-    if (p.e.threat >= 8) gap *= 2.0;
-    else if (p.e.threat < 0.5) gap *= 0.35;
-    else if (p.e.speed > 4.5) gap *= 0.7;
-    groups.push({ unit: p.e.id, count, gap, delay, path: -1 });
-    delay += count * gap * 0.55 + 1.0;
-  }
-  if (special.length) {
-    const sd = kind === 'boss' ? delay + 3 : delay * 0.6 + 2;
-    special.forEach((id, i) => {
-      groups.push({ unit: id, count: 1, gap: 1, delay: sd + i * 4, path: pathCount > 1 ? i % pathCount : 0, hpMul: specialMul, special: true });
-    });
-  }
-  return { groups, kind };
+function waveCtx(modeId, seed, pathCount) {
+  const M = MODES[modeId];
+  return {
+    modeId, seed, pathCount,
+    budgetAt: (w) => M.budget[0] + M.budget[1] * w + M.budget[2] * w * w,
+    poolAt: (w) => (modeId === 'endless'
+      ? endlessPool(w).map((x) => x.e)
+      : Object.values(ENEMIES).filter((e) => e.mode === M.enemies && !e.child && !e.boss && !e.mini && e.wave <= w)),
+    unlockOf: (e) => (modeId === 'endless' ? Math.ceil(endlessUnlock(e)) : e.wave),
+    specialAt: (w) => (w > M.waves ? { kind: 'normal', special: [] } : specialAt(modeId, w, seed)),
+  };
+}
+
+/**
+ * 1.6: waves come from the wave director (data/waves.js), which gives every wave a role.
+ * Returns { groups:[{unit,count,gap,delay,path,hpMul?,special?,reprise?,rewardMul?}], kind, arch, title, color }.
+ * path: -1 = alternate across all paths, otherwise path index.
+ */
+export function genWave(modeId, w, seed, pathCount = 1) {
+  return directWave(waveCtx(modeId, seed, pathCount), w);
+}
+
+// The role of every wave in a match (for tools and tests).
+export function matchPlan(modeId, seed, pathCount = 1, upTo = MODES[modeId].waves) {
+  return wavePlan(waveCtx(modeId, seed, pathCount), upTo === Infinity ? 100 : upTo);
 }
 
 // Counts total enemies a wave will spawn (excludes split children)

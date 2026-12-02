@@ -57,7 +57,7 @@ export const TOWERS_V13 = [
     ],
   },
   {
-    id: 'nova', name: 'Nova Cannon', cat: 'offense', cost: 1300, price: 2200, r: 1.3, kind: 'charge',
+    id: 'nova', name: 'Nova Cannon', cat: 'offense', cost: 1300, price: 2200, r: 1.3, kind: 'charge', limit: 5,
     desc: 'A star-forge cannon that slowly charges a miniature sun, then fires one enormous blast.',
     base: { dmg: 90, cd: 5, range: 16, splash: 4, air: true, ap: 0.3 },
     vis: [0, 2, 3, 4, 5],
@@ -69,7 +69,7 @@ export const TOWERS_V13 = [
     ],
   },
   {
-    id: 'mirror', name: 'Solar Mirror Array', cat: 'offense', cost: 675, price: 1100, r: 1.3, kind: 'sweep',
+    id: 'mirror', name: 'Solar Mirror Array', cat: 'offense', cost: 675, price: 1100, r: 1.3, kind: 'sweep', limit: 2,
     desc: 'A dish of golden mirrors that focuses sunlight into a searing beam, burning everything along its line.',
     base: { dmg: 3.8, cd: 0.2, range: 14, width: 1.0, air: true },
     vis: [0, 2, 3, 4, 5, 6],

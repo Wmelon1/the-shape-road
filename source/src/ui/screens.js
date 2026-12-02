@@ -3,7 +3,7 @@ import { h, clear, fmt, fmtShards, hex, toast, modal, tooltip, confirmBox } from
 import { TOWERS, TOWER_MAP, CATS, keyStats, upgradeChanges, towerStats, STARTERS, towerDps, dpsNote, loadoutGaps } from '../data/towers.js';
 import { detectRow } from './hud.js';
 import { ENEMIES, MODE_THEMES } from '../data/enemies.js';
-import { MODES, MODE_ORDER, MODIFIERS } from '../data/modes.js';
+import { MODES, MODE_ORDER, MODIFIERS, coopFor } from '../data/modes.js';
 import { MAPS } from '../data/maps.js';
 import { THEMES, themeOf } from '../data/themes.js';
 import { Path } from '../world/path.js';
@@ -288,6 +288,12 @@ export function lobbyScreen(app) {
     const map = MAPS.find((m) => m.id === s.map) || MAPS[0];
     info.append(mapSVG(map, 260, 176), h('div.li-text', h('div.li-map', map.name), h('div.li-mode', { style: { color: MODES[s.mode].color } }, MODES[s.mode].name + (MODES[s.mode].waves === Infinity ? '' : ` · ${MODES[s.mode].waves} waves`)),
       (s.mods || []).length ? h('div.li-mods', 'Modifiers: ' + s.mods.map((id) => MODIFIERS.find((x) => x.id === id).name).join(', ')) : null,
+      (() => {
+        const n = Math.max(1, s.players.length), c = coopFor(n);
+        return h('div.li-coop', n > 1
+          ? `${n} players: enemies ×${c.hp} health · each player gets ${Math.round(c.econ * 100)}% cash · max ${c.cap} towers each`
+          : `Solo: max ${c.cap} towers`);
+      })(),
       s.isHost ? h('button.btn.small.ghost', { onclick: () => app.showLobbyEdit() }, 'Change map / mode') : null));
     clear(actions);
     const m = me();
@@ -350,7 +356,7 @@ export function loadoutScreen(app, back) {
       h('div.ld-stats', keyStats(def, lvl).map(([k, v]) => h('div.st', h('span', k), h('b', v)))),
       h('div.ld-ups', def.ups.map((u, i) => h('div.ld-up' + (i < lvl ? '.on' : ''), { onclick: () => { lvl = i + 1; render(); } }, h('b', `Lv ${i + 1} · ${u.name}`), h('span', `$${fmt(u.cost)}`), h('div.ld-ch', upgradeChanges(def, i).join(' · '))))),
       def.ability ? h('div.ld-ability', `⚡ Ability: ${def.ability.name} (Lv ${def.ability.minLevel}+) — ${def.ability.desc}`) : null,
-      h('div.ld-cost', `Placement cost $${def.cost}` + (def.limit ? ` · Limit ${def.limit} per player` : '')),
+      h('div.ld-cost', `Placement cost $${def.cost}`, def.limit ? h('span.ld-limit', `Max ${def.limit} per player`) : null),
       def.archived
         ? h('div.archived-note', '🗄 Archived: ' + def.archived + ' It can no longer be equipped.')
         : owned
@@ -428,6 +434,7 @@ export function shopScreen(app, focus) {
           detectRow(def, 0),
           h('div.ld-stats', keyStats(def, 0).map(([k, v]) => h('div.st', h('span', k), h('b', v)))),
           h('div.ld-max', `Max level ${def.ups.length}: ${def.ups[def.ups.length - 1].name}`),
+          h('div.ld-cost', `Placement cost $${def.cost}`, def.limit ? h('span.ld-limit', `Max ${def.limit} per player`) : null),
           def.ability ? h('div.ld-ability', `⚡ ${def.ability.name}: ${def.ability.desc}`) : null,
           def.archived ? h('div.archived-note', '🗄 Archived: ' + def.archived + ' It is no longer sold.') :
           owned ? h('div.owned-big', '✔ You own this tower') :

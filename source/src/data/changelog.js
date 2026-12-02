@@ -1,7 +1,26 @@
-export const VERSION = '1.5.7 alpha';
-export const VERSION_ID = '1.5.7-alpha';
+export const VERSION = '1.6 alpha';
+export const VERSION_ID = '1.6.0-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.6 alpha',
+    date: '2026-12-01',
+    title: 'Every Wave Has a Plan',
+    notes: [
+      { tag: 'New', text: 'Waves have been rebuilt. Every wave now has a role, mixed differently every match: new-enemy introductions, swarms, heavy assaults that test your damage, hidden strikes that test detection, air raids, blitzes of fast enemies, iron walls of armour, escorted tanks, splitters, crescendos that build to a flood, pincer attacks on multi-path maps and quieter lulls to rebuild.' },
+      { tag: 'New', text: 'Pacing follows a tension meter: after a run of hard waves you get a breather, and every check (detection, anti-air, damage, swarms) is guaranteed to come around.' },
+      { tag: 'New', text: 'Earlier minibosses come back, in bigger packs each time (2, then 3, then 4 and more), at their original strength and a little worn, until they are a pushover. Returning minibosses pay a smaller bounty and do not take over the boss bar.' },
+      { tag: 'New', text: "The wave banner and the feed tell you what's coming, like \"Air Raid\", \"Hidden Strike\" or \"Heavy Assault + 2× Grand Gearwork\"." },
+      { tag: 'New', text: 'New placement limits per player: Prism Lancer 4, Solar Mirror Array 2, Starfall Sage 2, Nova Cannon 5 and Skyguard Flak 5 (joining Gravity Monk 1, Mender Lantern 2, Commander 3 and Harvester Mill 6).' },
+      { tag: 'New', text: 'Tower cap: each player can have at most 40 towers on the field in solo, 30 in duo, 25 in trio and 20 in a four-player game. Your count shows next to your cash.' },
+      { tag: 'Change', text: 'Limits are shown everywhere: a tag in the loadout and shop, and a placed/limit counter on the build bar (the slot greys out when you hit it).' },
+      { tag: 'Change', text: 'Co-op rebalanced: enemies, bosses and minibosses included, have 1.2x health in duo, 1.3x in trio and 1.4x in four-player (was 1.75x, 2.5x and 3.25x). In exchange, each player gets less cash: 70% of the starting cash, wave bonuses and bounties in duo, 55% in trio and 45% in four-player. Solo is unchanged. The lobby shows the numbers for your group.' },
+      { tag: 'Change', text: 'The placement preview now shows the tower in your equipped skin with its real colours, and only turns red where it cannot be built.' },
+      { tag: 'Fix', text: 'Clicks in the bottom-left corner of the battlefield no longer get swallowed by the invisible chat box, which made placing towers there fail even when the preview was green. The chat only takes clicks while you are typing (press Enter).' },
+      { tag: 'Fix', text: 'Clicking the ground next to a tower now closes its menu instead of selecting it again. Skin decorations like ground sigils and orbiting shards no longer count as part of the tower.' },
+      { tag: 'Fix', text: 'A click that moves a few pixels while pressed still counts as a click.' },
+    ],
+  },
   {
     version: '1.5.7 alpha',
     date: '2026-12-01',

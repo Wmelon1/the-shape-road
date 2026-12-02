@@ -20,7 +20,8 @@ export class ChatPanel {
     });
     this.input.addEventListener('focus', () => this.el.classList.add('focused'));
     this.input.addEventListener('blur', () => this.el.classList.remove('focused'));
-    this.quick = h('div.quick-row', QUICKCHAT.map((q, i) => h('button.quick-btn', { title: q.text, onclick: () => this.onQuick(q.id) }, h('span.qi', q.icon), h('span.qt', q.text))));
+    // mousedown keeps the input focused, so the open in-match chat stays clickable while you pick a quick message
+    this.quick = h('div.quick-row', QUICKCHAT.map((q, i) => h('button.quick-btn', { title: q.text, onmousedown: (e) => e.preventDefault(), onclick: () => this.onQuick(q.id) }, h('span.qi', q.icon), h('span.qt', q.text))));
     this.el = h('div.chat' + (inMatch ? '.in-match' : ''), this.log, h('div.chat-bottom', this.input), this.quick);
   }
 

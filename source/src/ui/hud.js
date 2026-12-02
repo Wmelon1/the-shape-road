@@ -47,7 +47,9 @@ export class HUD {
     this.livesNum = h('span.big');
     this.livesBar = h('i');
     this.cashNum = h('span.big');
-    const stats = h('div.stat-box', h('div.stat.lives', h('span.ico', '♥'), this.livesNum, h('div.minibar', this.livesBar)), h('div.stat.cash', h('span.ico', '$'), this.cashNum));
+    this.towerNum = h('span.big');
+    const stats = h('div.stat-box', h('div.stat.lives', h('span.ico', '♥'), this.livesNum, h('div.minibar', this.livesBar)), h('div.stat.cash', h('span.ico', '$'), this.cashNum),
+      h('div.stat.towers', { title: 'Towers you have on the field / your tower cap' }, h('span.ico', '♜'), this.towerNum));
     this.camBtn = h('button.btn.tiny', { title: 'Toggle free camera (C)', onclick: () => a.toggleCamera() }, '🎥 Top');
     const menuBtn = h('button.btn.tiny', { title: 'Menu (Esc)', onclick: () => a.pause() }, '☰');
     const helpBtn = h('button.btn.tiny', { title: 'Controls', onclick: () => a.showControls() }, '?');
@@ -65,10 +67,11 @@ export class HUD {
     this.hotbar = h('div.hotbar', lo.map((id, i) => {
       const def = TOWER_MAP[id];
       const cost = h('div.slot-cost');
+      const lim = def.limit ? h('div.slot-lim') : null;
       const slot = h('button.slot', { style: { '--cat': CATS[def.cat].color }, onclick: () => a.beginPlace(id) },
-        h('img', { src: towerIcon(id, 0), draggable: false }), h('div.slot-key', String(i + 1)), cost);
+        h('img', { src: towerIcon(id, 0), draggable: false }), h('div.slot-key', String(i + 1)), lim, cost);
       tooltip(slot, () => this._towerTip(def));
-      this.slots.push({ id, el: slot, cost });
+      this.slots.push({ id, el: slot, cost, lim });
       return slot;
     }));
     // inspector
@@ -91,7 +94,7 @@ export class HUD {
       h('div.tt-title', def.name, h('span.tt-cat', { style: { color: CATS[def.cat].color } }, CATS[def.cat].name)),
       h('div.tt-desc', def.desc),
       h('div.tt-stats', s.map(([k, v]) => h('div', h('b', k), ' ', v))),
-      h('div.tt-cost', '$' + fmt(cost) + (def.limit ? `  ·  limit ${def.limit}` : '') + (def.base.air ? '  ·  hits flying' : def.kind.match(/income|buff|interest|heal|bounty/) ? '' : '  ·  ground only'))
+      h('div.tt-cost', '$' + fmt(cost) + (def.limit ? `  ·  max ${def.limit} per player` : '') + (def.base.air ? '  ·  hits flying' : def.kind.match(/income|buff|interest|heal|bounty/) ? '' : '  ·  ground only'))
     );
   }
 
@@ -229,10 +232,18 @@ export class HUD {
     this.livesBar.parentElement.parentElement.classList.toggle('danger', m.lives / m.maxLives < 0.3);
     const cash = m.cash[a.localId] ?? 0;
     this.cashNum.textContent = fmt(cash);
+    const mine = m.towersOf(a.localId);
+    this.towerNum.textContent = `${mine}/${m.towerCap}`;
+    this.towerNum.parentElement.classList.toggle('full', mine >= m.towerCap);
     for (const s of this.slots) {
       const cost = m.costOf(s.id);
       s.cost.textContent = '$' + fmt(cost);
       s.el.classList.toggle('poor', cash < cost);
+      if (s.lim) {
+        const n = m.towersOf(a.localId, s.id), L = TOWER_MAP[s.id].limit;
+        s.lim.textContent = `${n}/${L}`;
+        s.el.classList.toggle('maxed', n >= L);
+      }
       s.el.classList.toggle('active', a.placing === s.id);
       s.el.classList.toggle('blocked', m.noSupport && TOWER_MAP[s.id].cat === 'support');
     }
