@@ -1,7 +1,25 @@
-export const VERSION = '1.6 alpha';
-export const VERSION_ID = '1.6.0-alpha';
+export const VERSION = '1.7 alpha';
+export const VERSION_ID = '1.7.0-alpha';
 
 export const CHANGELOG = [
+  {
+    version: '1.7 alpha',
+    date: '2026-12-05',
+    title: 'Rising Tide',
+    notes: [
+      { tag: 'Change', text: 'Waves are harder, and more so the harder the mode: Easy a little, Normal noticeably toward the end, Hard and Catastrophic a lot. Final bosses bring bigger escorts in the harder modes.' },
+      { tag: 'New', text: 'Enemy modifiers: older enemies come back promoted as Hulking (double health, bigger), Quickened (60% faster, leaves a trail), Cloaked (hidden and see-through), Regenerating (heals, glows green) or Taunting (a red beacon: every tower in range must target it first). Easy only uses the first two, and rarely. Hard and Catastrophic use them all and stack two late in a match. Hover an enemy to see its modifiers.' },
+      { tag: 'New', text: 'Spotlight waves: a few waves after a new enemy debuts, it can come back alone in a short, sharp wave of its own.' },
+      { tag: 'New', text: 'Rhythm: groups now often interleave in alternating bursts (fast, slow, fast...) instead of arriving one block at a time.' },
+      { tag: 'New', text: 'Late-game layers: as a match goes on, waves gain extra squads of flying, hidden, tank, support or rushing enemies, so every threat stays live to the end.' },
+      { tag: 'Change', text: "The wave banner names a wave's modifiers too, like \"Swarm! · Hulking, Quickened\"." },
+      { tag: 'New', text: 'Tower tiers: every tower is now Starter, Intermediate or Advanced. Starters are cheap and strong early but fall off late. Intermediates are allrounders and specialists with useful mechanics. Advanced towers cost a lot to place but carry the late game. The tier shows on loadout and shop cards, next to a tower\'s name and in the build bar tooltip, and the loadout is sorted by tier.' },
+      { tag: 'Change', text: 'Every tower has been repriced by the value it gives you: what it does, which stage of a match it helps with, and how much that is worth. Stats moved wherever a tower\'s power didn\'t fit its tier, and no upgrade is a dead step anymore. The loadout and shop also show what a tower costs fully upgraded.' },
+      { tag: 'Change', text: 'Starters: Pellet Trooper is $150 to place with a $50 first upgrade, but now tops out around 80 DPS (was 333) for $1,550 fully upgraded (was $8,525). Dual Wield and Minigun Arms speed up its fire instead of adding a second target. Boomstack Cannon, Shard Halo, Frost Wisp, Bulwark Golem and War Drummer cost about half as much to max but have lower ceilings (War Drummer now tops out at +20% fire rate). Harvester Mill is unchanged.' },
+      { tag: 'Change', text: 'Advanced: Solar Mirror Array is $1,850 to place with a $400 first upgrade, and its beam is stronger at every level, ending around 950 DPS (was 438) for $22,250. Prism Lancer ($1,600), Railspire ($1,500), Starfall Sage ($2,000), Storm Caller and Skypiercer Silo ($1,300 each), Nova Cannon ($1,600), Gravity Monk ($1,100) and Commander ($1,000) cost more to place. Storm Caller, Skypiercer Silo and Nova Cannon hit harder from the start, Prism Lancer\'s top levels hit harder, and Nova Cannon\'s Supernova blast is far bigger.' },
+      { tag: 'Change', text: 'Intermediate: Gatling Hive is the cheap tower that scales: $300 to place with cheap early upgrades, steep later ones, and a top level near 470 DPS on three targets. Blade Dancer, Buzzsaw Thresher, Volt Jelly and Kunai Shade cost less to max but are less extreme at the top. Comet Archer, Harpoon Ballista (now harder hitting), Cryo Battery, Thunder Gong, Tar Pitcher, Bellhammer Paladin, Gloom Alchemist and Chainbinder are cheaper overall. Most intermediates cost a little more to place.' },
+    ],
+  },
   {
     version: '1.6 alpha',
     date: '2026-12-01',

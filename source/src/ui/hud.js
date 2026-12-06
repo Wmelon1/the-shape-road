@@ -1,6 +1,6 @@
 // In-match HUD: wave/lives/cash bar, boss bar, tower hotbar, tower inspector, banners, feed, cursors.
 import { h, clear, fmt, hex, tooltip } from './dom.js';
-import { TOWER_MAP, CATS, upgradeChanges, keyStats, towerStats, fmtStat, statLabel, towerDps, dpsNote, towerDetection, detectionGains, detectionUnlocks } from '../data/towers.js';
+import { TOWER_MAP, CATS, TIERS, upgradeChanges, keyStats, towerStats, fmtStat, statLabel, towerDps, dpsNote, towerDetection, detectionGains, detectionUnlocks } from '../data/towers.js';
 import { ENEMIES } from '../data/enemies.js';
 import { DEBUFFS, MODES } from '../data/modes.js';
 import { towerIcon } from './icons.js';
@@ -91,7 +91,7 @@ export class HUD {
     const s = keyStats(def, level).slice(0, 6);
     const cost = this.app.match ? this.app.match.costOf(def.id) : def.cost;
     return h('div.tt',
-      h('div.tt-title', def.name, h('span.tt-cat', { style: { color: CATS[def.cat].color } }, CATS[def.cat].name)),
+      h('div.tt-title', def.name, h('span.tt-cat', h('span', { style: { color: CATS[def.cat].color } }, CATS[def.cat].name), TIERS[def.tier] ? [' · ', h('span', { style: { color: TIERS[def.tier].color } }, TIERS[def.tier].name)] : null)),
       h('div.tt-desc', def.desc),
       h('div.tt-stats', s.map(([k, v]) => h('div', h('b', k), ' ', v))),
       h('div.tt-cost', '$' + fmt(cost) + (def.limit ? `  ·  max ${def.limit} per player` : '') + (def.base.air ? '  ·  hits flying' : def.kind.match(/income|buff|interest|heal|bounty/) ? '' : '  ·  ground only'))

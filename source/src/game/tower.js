@@ -134,8 +134,10 @@ export class Tower {
     }
     if (list.length <= 1) return list;
     const mode = this.targetMode;
-    const key =
+    const base =
       mode === 'last' ? (e) => -e.remaining : mode === 'strong' ? (e) => -(e.hp + e.shield) : mode === 'weak' ? (e) => e.hp + e.shield : mode === 'close' ? (e) => e._d2 : (e) => e.remaining;
+    // 1.7: Taunting enemies pull every tower in range onto themselves, whatever its targeting
+    const key = (e) => (e.taunt ? -1e12 : 0) + base(e);
     if (n === 1) {
       let best = list[0], bk = key(best);
       for (let i = 1; i < list.length; i++) {

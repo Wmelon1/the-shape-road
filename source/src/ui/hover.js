@@ -1,6 +1,7 @@
 // Local hover inspection (v1.2): hovering an enemy or tower in a match highlights it with a glowing
 // rim and shows a live data card beside the cursor. Purely client-side - never sent over LAN.
 import * as THREE from 'three';
+import { MOD_INFO } from '../data/mods.js';
 import { h, clear, fmt, hex } from './dom.js';
 import { TIME } from '../engine/materials.js';
 import { TOWER_MAP, CATS, towerDps, dpsNote, towerDetection, detectionGains } from '../data/towers.js';
@@ -204,6 +205,7 @@ export class HoverInfo {
     const traits = [];
     if (e.flying) traits.push(['Flying', 'air', 'Needs towers that hit flying']);
     if (e.stealth) traits.push([e.revealT > 0 ? 'Hidden (revealed)' : 'Hidden', 'hid', 'Needs Hidden detection']);
+    for (const mi of MOD_INFO) if ((e.mods || 0) & mi.bit) traits.push([mi.name, mi.cls, mi.desc]);
     if (d.regen) traits.push(['Regenerates', 'good', '']);
     if (d.heal) traits.push(['Heals allies', 'good', '']);
     if (d.shieldAura) traits.push(['Shields allies', 'good', '']);

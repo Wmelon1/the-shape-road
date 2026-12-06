@@ -144,7 +144,7 @@ function specialAt(modeId, w, seed) {
 function waveCtx(modeId, seed, pathCount) {
   const M = MODES[modeId];
   return {
-    modeId, seed, pathCount,
+    modeId, seed, pathCount, waves: M.waves,
     budgetAt: (w) => M.budget[0] + M.budget[1] * w + M.budget[2] * w * w,
     poolAt: (w) => (modeId === 'endless'
       ? endlessPool(w).map((x) => x.e)

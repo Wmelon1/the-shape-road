@@ -1,6 +1,6 @@
 // Menu screens: main menu, play setup, LAN, lobby, loadout, shop, bestiary, settings, changelog, results.
 import { h, clear, fmt, fmtShards, hex, toast, modal, tooltip, confirmBox } from './dom.js';
-import { TOWERS, TOWER_MAP, CATS, keyStats, upgradeChanges, towerStats, STARTERS, towerDps, dpsNote, loadoutGaps } from '../data/towers.js';
+import { TOWERS, TOWER_MAP, CATS, TIERS, TIER_ORDER, totalInvested, keyStats, upgradeChanges, towerStats, STARTERS, towerDps, dpsNote, loadoutGaps } from '../data/towers.js';
 import { detectRow } from './hud.js';
 import { ENEMIES, MODE_THEMES } from '../data/enemies.js';
 import { MODES, MODE_ORDER, MODIFIERS, coopFor } from '../data/modes.js';
@@ -330,11 +330,11 @@ export function loadoutScreen(app, back) {
     }));
     const grid = h('div.lo-grid', Object.keys(CATS).map((c) => h('div.lo-cat',
       h('div.cat-title', { style: { color: CATS[c].color } }, CATS[c].name, h('small', CATS[c].desc)),
-      h('div.lo-cards', TOWERS.filter((t) => t.cat === c && !t.archived).map((t) => {
+      h('div.lo-cards', byTier(TOWERS.filter((t) => t.cat === c && !t.archived)).map((t) => {
         const owned = profile.owned.includes(t.id);
         const eq = profile.loadout.includes(t.id);
         const card = h('button.tcard' + (owned ? '' : '.locked') + (eq ? '.eq' : '') + (sel === t.id ? '.sel' : ''), { style: { '--cat': CATS[c].color }, onclick: () => { sel = t.id; lvl = 0; render(); }, ondblclick: () => toggle(t.id) },
-          h('img', { src: towerIcon(t.id, 0, equippedSkin(t.id)) }), h('div.tc-name', t.name), owned ? (eq ? h('div.tc-eq', 'Equipped') : null) : h('div.tc-lock', '🔒 ' + priceOf(t.id) + '◆'));
+          tierTag(t), h('img', { src: towerIcon(t.id, 0, equippedSkin(t.id)) }), h('div.tc-name', t.name), owned ? (eq ? h('div.tc-eq', 'Equipped') : null) : h('div.tc-lock', '🔒 ' + priceOf(t.id) + '◆'));
         return card;
       }))
     )), archivedSection((id) => { sel = id; lvl = 0; render(); }, sel));
@@ -343,8 +343,9 @@ export function loadoutScreen(app, back) {
     const eq = profile.loadout.includes(sel);
     app.showcaseTower(sel, lvl, equippedSkin(sel));
     const detail = h('div.lo-detail',
-      h('div.ld-name', def.name, h('span.ld-cat', { style: { background: CATS[def.cat].color } }, CATS[def.cat].name)),
+      h('div.ld-name', def.name, h('span.ld-cat', { style: { background: CATS[def.cat].color } }, CATS[def.cat].name), tierChip(def)),
       h('div.ld-desc', def.desc),
+      tierNote(def),
       def.archived ? null : skinPicker(app, sel, () => render()),
       h('div.ld-slider', h('span', `Preview level: ${lvl}/${def.ups.length}`), (() => {
         const r = h('input', { type: 'range', min: 0, max: def.ups.length, value: lvl });
@@ -356,7 +357,7 @@ export function loadoutScreen(app, back) {
       h('div.ld-stats', keyStats(def, lvl).map(([k, v]) => h('div.st', h('span', k), h('b', v)))),
       h('div.ld-ups', def.ups.map((u, i) => h('div.ld-up' + (i < lvl ? '.on' : ''), { onclick: () => { lvl = i + 1; render(); } }, h('b', `Lv ${i + 1} · ${u.name}`), h('span', `$${fmt(u.cost)}`), h('div.ld-ch', upgradeChanges(def, i).join(' · '))))),
       def.ability ? h('div.ld-ability', `⚡ Ability: ${def.ability.name} (Lv ${def.ability.minLevel}+) — ${def.ability.desc}`) : null,
-      h('div.ld-cost', `Placement cost $${def.cost}`, def.limit ? h('span.ld-limit', `Max ${def.limit} per player`) : null),
+      costLine(def),
       def.archived
         ? h('div.archived-note', '🗄 Archived: ' + def.archived + ' It can no longer be equipped.')
         : owned
@@ -393,6 +394,27 @@ function dpsBlock(def, lvl) {
     h('div.dps-note', 'Damage per second to one enemy' + (note ? ' · ' + note : '')));
 }
 
+// Value tier (1.7): small tag on cards, a chip by the name, and a line saying what the tier means.
+const tierOf = (def) => (def && TIERS[def.tier]) || null;
+const byTier = (list) => [...list].sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || a.cost - b.cost);
+function tierTag(def) {
+  const t = tierOf(def);
+  return t ? h('div.tc-tier', { style: { '--tier': t.color }, title: t.desc }, t.name) : null;
+}
+function tierChip(def) {
+  const t = tierOf(def);
+  return t ? h('span.ld-tier', { style: { '--tier': t.color }, title: t.desc }, t.name) : null;
+}
+function tierNote(def) {
+  const t = tierOf(def);
+  return t ? h('div.ld-tiernote', { style: { '--tier': t.color } }, h('b', t.name + ' tower: '), t.desc) : null;
+}
+// Placement cost, what it costs fully upgraded, and the per-player limit.
+function costLine(def) {
+  return h('div.ld-cost', `Placement cost $${fmt(def.cost)}`, h('span.ld-total', ` · Fully upgraded $${fmt(totalInvested(def, def.ups.length))}`),
+    def.limit ? h('span.ld-limit', `Max ${def.limit} per player`) : null);
+}
+
 // Greyed-out list of archived towers (shop and loadout), still selectable to read about them.
 function archivedSection(pick, sel) {
   const list = TOWERS.filter((t) => t.archived);
@@ -419,7 +441,8 @@ export function shopScreen(app, focus) {
       const isDeal = deal && deal.id === t.id;
       return h('button.scard' + (o ? '.owned' : '') + (sel === t.id ? '.sel' : '') + (isDeal ? '.deal' : ''), { style: { '--cat': CATS[t.cat].color }, onclick: () => { sel = t.id; render(); } },
         isDeal ? h('div.deal-tag', `-${Math.round(deal.off * 100)}% TODAY`) : null,
-        h('img', { src: towerIcon(t.id, t.ups.length) }), h('div.sc-name', t.name), h('div.sc-cat', { style: { color: CATS[t.cat].color } }, CATS[t.cat].name),
+        h('img', { src: towerIcon(t.id, t.ups.length) }), h('div.sc-name', t.name),
+        h('div.sc-cat', h('span', { style: { color: CATS[t.cat].color } }, CATS[t.cat].name), tierOf(t) ? [' · ', h('span', { style: { color: tierOf(t).color } }, tierOf(t).name)] : null),
         o ? h('div.sc-owned', '✔ Owned') : h('div.sc-price', isDeal ? h('s', t.price) : null, ' ', priceOf(t.id) + '◆'));
     }));
     el.append(
@@ -428,13 +451,14 @@ export function shopScreen(app, focus) {
         h('div.shop-left', h('div.shop-hint', 'Earn Shards ◆ by playing matches, clearing waves, completing daily quests and leveling up.'), cards, archivedSection((id) => { sel = id; render(); }, sel)),
         h('div.shop-stage'),
         h('div.shop-detail',
-          h('div.ld-name', def.name, h('span.ld-cat', { style: { background: CATS[def.cat].color } }, CATS[def.cat].name)),
+          h('div.ld-name', def.name, h('span.ld-cat', { style: { background: CATS[def.cat].color } }, CATS[def.cat].name), tierChip(def)),
           h('div.ld-desc', def.desc),
+          tierNote(def),
           dpsBlock(def, 0),
           detectRow(def, 0),
           h('div.ld-stats', keyStats(def, 0).map(([k, v]) => h('div.st', h('span', k), h('b', v)))),
           h('div.ld-max', `Max level ${def.ups.length}: ${def.ups[def.ups.length - 1].name}`),
-          h('div.ld-cost', `Placement cost $${def.cost}`, def.limit ? h('span.ld-limit', `Max ${def.limit} per player`) : null),
+          costLine(def),
           def.ability ? h('div.ld-ability', `⚡ ${def.ability.name}: ${def.ability.desc}`) : null,
           def.archived ? h('div.archived-note', '🗄 Archived: ' + def.archived + ' It is no longer sold.') :
           owned ? h('div.owned-big', '✔ You own this tower') :

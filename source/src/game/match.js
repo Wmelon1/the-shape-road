@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { World } from '../world/world.js';
 import { getMap, PATH_HALF, BOUNDS } from '../data/maps.js';
 import { MODES, genWave, hpScale, waveBonus, DEBUFFS, coopFor } from '../data/modes.js';
+import { MOD } from '../data/mods.js';
 import { ENEMIES } from '../data/enemies.js';
 import { TOWER_MAP, totalInvested, visLevel } from '../data/towers.js';
 import { SKIN_MAP } from '../data/skins.js';
@@ -309,9 +310,9 @@ export class Match {
       for (let i = 0; i < g.count; i++) {
         const path = g.path >= 0 ? g.path : alt++ % this.paths.length;
         const def = ENEMIES[g.unit];
-        const mul = def.boss || def.mini ? (g.hpMul || 1) * this.hpMul * (this.debuffs.includes('hides') ? 1.2 : 1) : hs;
+        const mul = (def.boss || def.mini ? (g.hpMul || 1) * this.hpMul * (this.debuffs.includes('hides') ? 1.2 : 1) : hs) * (g.mods & MOD.HULK ? 2 : 1);
         // returning minibosses keep their first-appearance strength, pay a smaller bounty and don't take the boss bar
-        this.spawnQueue.push({ t: this.time + g.delay + i * g.gap, unit: g.unit, path, hpMul: mul, rewardMul: g.rewardMul, quiet: !!g.reprise });
+        this.spawnQueue.push({ t: this.time + g.delay + i * g.gap, unit: g.unit, path, hpMul: mul, rewardMul: g.rewardMul, quiet: !!g.reprise, mods: g.mods || 0 });
       }
     }
     this.spawnQueue.sort((a, b) => a.t - b.t);
@@ -716,7 +717,7 @@ export class Match {
     } else if (this.state === 'wave') {
       while (this.spawnQueue.length && this.spawnQueue[0].t <= this.time) {
         const q = this.spawnQueue.shift();
-        this.spawnEnemy(q.unit, { path: q.path, hpMul: q.hpMul, rewardMul: q.rewardMul, quiet: q.quiet });
+        this.spawnEnemy(q.unit, { path: q.path, hpMul: q.hpMul, rewardMul: q.rewardMul, quiet: q.quiet, mods: q.mods });
       }
       if (this.autoSkip && !this.spawnQueue.length && this.wave < this.mode.waves && this.waveInfo.kind !== 'boss' && this.enemies.length) {
         this._payWave();
@@ -1255,7 +1256,7 @@ export class Match {
       e: this.enemies.map((e) => [
         e.id, e.def.id, e.pathIndex, +e.dist.toFixed(2), +(e.hp / e.maxHp).toFixed(3), e.maxShield ? +(e.shield / e.maxShield).toFixed(2) : 0,
         (e.stunT > 0 ? 1 : 0) | (e.slowMul < 0.95 ? 2 : 0) | (e.burnT > 0 ? 4 : 0) | (e.holdT > 0 ? 16 : 0) | (e.phase === 2 ? 64 : 0),
-        +e.lane.toFixed(2), Math.round(e.maxHp),
+        +e.lane.toFixed(2), Math.round(e.maxHp), e.mods || 0,
       ]),
       t: this.towers.map((t) => [t.id, t.aimIds, +t.stunT.toFixed(1), Math.ceil(Math.max(0, t.abilityCd)), +(t.beamT[0] || 0).toFixed(1)]),
       wl: this.walls.map((w) => [w.id, +(w.hp / w.maxHp).toFixed(2)]),
@@ -1275,12 +1276,12 @@ export class Match {
     const seen = new Set();
     const iv = Math.max(0.03, dtSince || 0.08);
     for (const r of s.e) {
-      const [id, defId, path, dist, hpf, shf, flags, lane, maxHp] = r;
+      const [id, defId, path, dist, hpf, shf, flags, lane, maxHp, mods] = r;
       seen.add(id);
       let e = this.enemyById.get(id);
       if (!e) {
         if (!ENEMIES[defId]) continue;
-        e = this.spawnEnemy(defId, { id, path, dist, lane, hpMul: maxHp / ENEMIES[defId].hp });
+        e = this.spawnEnemy(defId, { id, path, dist, lane, hpMul: maxHp / ENEMIES[defId].hp, mods: mods || 0 });
         e.netDist = dist;
         e.dist = dist;
       } else {

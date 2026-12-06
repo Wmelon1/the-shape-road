@@ -19,6 +19,7 @@ They are kept verbatim (typos included) so the original intent can be reviewed l
 | 1.5.6 alpha: skin part positioning fixes | [1.5.6 alpha - skin positioning fixes.md](1.5.6%20alpha%20-%20skin%20positioning%20fixes.md) |
 | 1.5.7 alpha: Ultimate + Catastrophic skins for every tower, rarity-coloured skin buttons | [1.5.7 alpha - all skins finished, rarity colours.md](1.5.7%20alpha%20-%20all%20skins%20finished,%20rarity%20colours.md) |
 | 1.6 alpha: skinned placement preview, placement/deselect fixes, dynamic wave director | [1.6 alpha - skinned placement, placement fixes, dynamic waves.md](1.6%20alpha%20-%20skinned%20placement,%20placement%20fixes,%20dynamic%20waves.md) |
+| 1.7 alpha: harder, more dynamic waves (modifiers, rhythms, spotlights, late layers) | [1.7 alpha - harder, more dynamic waves.md](1.7%20alpha%20-%20harder,%20more%20dynamic%20waves.md) |
 
 ## Standing design rules gathered from these prompts
 

@@ -16,7 +16,15 @@
 //   reprise    an earlier miniboss returns, more of them each time, at its original strength
 //   breather   a light wave to catch your breath and build up
 //   standard   a plain mix
+//   spotlight  (1.7) a wave or two after a debut: a short, sharp wave of just the newcomer
+//
+// 1.7 makes every wave busier and harder, scaled by each mode's intensity:
+//   - older enemies get promoted with modifiers (Hulking, Quickened, Cloaked, Regenerating, Taunting)
+//   - groups interleave in rhythms (fast / slow / fast...) instead of arriving one block at a time
+//   - late waves stack extra squads (air, hidden, tanks, supports, rushers) so every threat stays live
+//   - the budget ramps harder toward the end of the match
 import { ENEMIES } from './enemies.js';
+import { MOD, MOD_INFO } from './mods.js';
 import { rng } from '../world/noise.js';
 
 export const ARCHETYPES = {
@@ -34,6 +42,7 @@ export const ARCHETYPES = {
   pincer: { title: 'Pincer Attack', color: '#ff6a8a' },
   reprise: { title: 'Miniboss Return', color: '#ffb347' },
   breather: { title: 'Lull', color: '#9fe8b0' },
+  spotlight: { title: 'Spotlight', color: '#7fd8ff' },
 };
 
 // how much of the wave budget each role spends, how hard it pushes the tension meter, its cooldown and when it's overdue
@@ -51,12 +60,22 @@ const ROLE = {
   crescendo: { budget: 1.05, tension: 1.2, cd: 5, base: 0.9 },
   pincer: { budget: 1.05, tension: 1.2, cd: 4, base: 1.2 },
   reprise: { budget: 0.6, tension: 0.8, cd: 2, base: 2.4, due: 3 },
-  breather: { budget: 0.6, tension: 0, cd: 3, base: 0.3 },
+  breather: { budget: 0.55, tension: 0, cd: 3, base: 0.3 },
+  spotlight: { budget: 0.75, tension: 1.2, cd: 0, base: 0 },
 };
 const SPIKES = ['swarm', 'heavy', 'stealth', 'air', 'rush', 'armor', 'escort', 'splitter', 'crescendo', 'pincer', 'reprise'];
 const REPRISE_COUNTS = [2, 3, 4, 6, 8];
 const REPRISE_HP = 0.8; // returning minibosses come back a little worn
-const MAX_ENEMIES = 150;
+const MAX_ENEMIES = 170;
+
+// 1.7: how hard each mode leans on the dynamic tricks (modifiers, rhythms, layers, late ramp, spotlights)
+const INTENSITY = { easy: 0.55, normal: 1.1, hard: 1.45, cata: 1.85, endless: 1.2 };
+// and how much harder its waves get overall: a flat bump plus a ramp that builds toward the last wave
+const HARDER = { easy: [1.12, 0.22], normal: [1.28, 0.5], hard: [1.12, 0.3], cata: [1.06, 0.28], endless: [1.1, 0.3] };
+// budget cost of a modifier (Hulking doubles health, so it nearly doubles the threat)
+const MOD_COST = { [MOD.HULK]: 1.85, [MOD.QUICK]: 1.35, [MOD.CLOAK]: 1.3, [MOD.REGEN]: 1.2, [MOD.TAUNT]: 1.15 };
+const modCost = (mods) => MOD_INFO.reduce((k, m) => (mods & m.bit ? k * MOD_COST[m.bit] : k), 1);
+const progressOf = (ctx, w) => Math.min(1, w / (ctx.waves && ctx.waves !== Infinity ? ctx.waves : 50));
 
 const support = (e) => !!(e.heal || e.shieldAura || e.speedAura);
 const fast = (e) => e.speed >= 5.4;
@@ -69,7 +88,7 @@ function plan(ctx, upTo) {
   const key = `${ctx.modeId}|${ctx.seed}|${ctx.pathCount}`;
   let P = plans.get(key);
   if (!P) {
-    P = { list: [null], r: rng((ctx.seed * 2654435761 + hashStr(ctx.modeId) + ctx.pathCount * 97) >>> 0), tension: 0, last: {}, firstOk: {}, minis: [], reprises: {} };
+    P = { list: [null], r: rng((ctx.seed * 2654435761 + hashStr(ctx.modeId) + ctx.pathCount * 97) >>> 0), tension: 0, last: {}, firstOk: {}, minis: [], reprises: {}, spots: [] };
     plans.set(key, P);
     if (plans.size > 24) plans.delete(plans.keys().next().value);
   }
@@ -108,6 +127,9 @@ function decide(ctx, P, i) {
   if (fresh.length && !tooMany) {
     P.tension += ROLE.intro.tension;
     const dec = { arch: 'intro', feature: fresh[0].id };
+    // debut, then test: most newcomers get a wave of their own soon after (more often in the harder modes)
+    const I = INTENSITY[ctx.modeId] ?? 1;
+    if (r() < Math.min(0.7, 0.15 + 0.25 * I)) P.spots.push({ id: fresh[0].id, from: i });
     const m = P.minis.filter((x) => x.wave <= i - 3)[0];
     if (m) {
       if (P.firstOk.reprise === undefined) P.firstOk.reprise = i;
@@ -122,6 +144,15 @@ function decide(ctx, P, i) {
       }
     }
     return dec;
+  }
+  // a recent debut gets its spotlight wave two to four waves later, once you've had a wave to adapt
+  P.spots = P.spots.filter((s) => i - s.from <= 5);
+  const spot = P.spots.find((s) => i - s.from >= 2 && (i - s.from >= 4 || r() < 0.55));
+  if (spot && P.tension < 4.5 && next.kind !== 'boss' && !(P.list[i - 1] && P.list[i - 1].arch === 'spotlight')) {
+    P.spots.splice(P.spots.indexOf(spot), 1);
+    P.tension += ROLE.spotlight.tension;
+    P.last.spotlight = i;
+    return { arch: 'spotlight', feature: spot.id };
   }
   const has = {
     swarm: i >= 4 && pool.some((e) => e.threat <= 2),
@@ -141,7 +172,7 @@ function decide(ctx, P, i) {
   const prev = P.list[i - 1] && P.list[i - 1].arch;
   const w = {}, overdue = [];
   for (const [k, R] of Object.entries(ROLE)) {
-    if (k === 'intro' || !has[k]) continue;
+    if (k === 'intro' || k === 'spotlight' || !has[k]) continue;
     if (P.firstOk[k] === undefined && i > 3) P.firstOk[k] = i;
     if (i <= 3 && k !== 'standard') continue;
     if (k !== 'standard' && k === prev) continue;
@@ -220,7 +251,13 @@ export function directWave(ctx, w) {
   let total = 0, delay = 0;
   let budget = ctx.budgetAt(w);
   const kind = sp.kind || 'normal';
-  if (kind === 'boss') budget *= 0.45;
+  const I = INTENSITY[ctx.modeId] ?? 1;
+  const prog = progressOf(ctx, w);
+  // 1.7: everything is harder, most of all toward the end of a match and in the harder modes
+  const [flat, ramp] = HARDER[ctx.modeId] || [1.1, 0.3];
+  budget *= flat * (dec.arch === 'breather' ? 1 : 1 + ramp * prog * prog);
+  // the final boss brings a bigger escort in the harder modes
+  if (kind === 'boss') budget *= 0.45 * (1 + 0.3 * I);
   else if (kind === 'mini') budget *= 0.65;
   else budget *= ROLE[dec.arch].budget;
 
@@ -233,11 +270,13 @@ export function directWave(ctx, w) {
   // adds one group; returns its duration in seconds
   const add = (e, share, o = {}) => {
     if (!e || share <= 0) return 0;
-    let count = Math.max(o.min ?? 1, Math.round(share / Math.max(0.3, e.threat)));
+    let count = Math.max(o.min ?? 1, Math.round(share / (Math.max(0.3, e.threat) * modCost(o.mods || 0))));
     count = Math.min(count, o.max ?? 70, MAX_ENEMIES - total);
     if (count <= 0) return 0;
     const gap = gapFor(e, w) * (o.gapMul ?? 1);
     const g = { unit: e.id, count, gap, delay: o.delay ?? delay, path: o.path ?? -1 };
+    if (o.mods) g.mods = o.mods;
+    if (o.noMod) g.noMod = true;
     groups.push(g);
     total += count;
     return count * gap;
@@ -271,7 +310,7 @@ export function directWave(ctx, w) {
       const rest = others([F]);
       let showShare = F.stealth || F.flying ? 0.35 : 0.5;
       if (rest.length) showShare = Math.min(showShare, (2 * F.threat) / budget); // big newcomers debut in ones and twos
-      after(add(F, budget * (rest.length ? showShare : 1), { gapMul: 1.2 }), false);
+      after(add(F, budget * (rest.length ? showShare : 1), { gapMul: 1.2, noMod: true }), false);
       if (rest.length) {
         const k = Math.min(rest.length, w >= 8 ? 2 : 1);
         mix([F, ...pick(rest, k)], budget * (1 - showShare));
@@ -361,6 +400,13 @@ export function directWave(ctx, w) {
       }
       break;
     }
+    case 'spotlight': {
+      // a short, sharp test of the enemy that just debuted
+      const F = ENEMIES[dec.feature];
+      title = `Spotlight: ${F.name}`;
+      add(F, budget * (F.threat >= 6 ? 0.7 : 1), { gapMul: F.threat >= 6 ? 0.8 : 0.55, max: 90 });
+      break;
+    }
     case 'breather': {
       const easy = byThreat.slice(0, Math.min(3, byThreat.length));
       mix(pick(easy, Math.min(2, easy.length)), budget, { gapMul: 1.2, overlap: false });
@@ -373,6 +419,91 @@ export function directWave(ctx, w) {
       break;
   }
   if (!groups.length && pool.length) add(pool[0], budget);
+  const calm = dec.arch === 'breather';
+  const seasoned = (e) => ctx.unlockOf(e) <= w - 3;
+
+  // ---- 1.7 late-game layers: extra squads so air, hidden, tanks, supports and rushers stay live
+  if (!calm && w >= 6) {
+    const nLayers = Math.floor(I * prog * 3 + r() * Math.min(1, I * prog * 2));
+    const kinds = [];
+    if (pool.some((e) => e.flying && seasoned(e))) kinds.push('air');
+    if (pool.some((e) => e.stealth && seasoned(e))) kinds.push('hidden');
+    if (pool.some((e) => e.threat >= 4 && seasoned(e))) kinds.push('tank');
+    if (pool.some((e) => support(e) && seasoned(e))) kinds.push('support');
+    if (pool.some((e) => fast(e) && seasoned(e))) kinds.push('rush');
+    kinds.push('veteran');
+    const end = Math.max(delay, 4);
+    for (let k = 0; k < nLayers && kinds.length; k++) {
+      const kd = kinds[Math.floor(r() * kinds.length)];
+      const list = pool.filter((e) => seasoned(e) && (kd === 'air' ? e.flying : kd === 'hidden' ? e.stealth : kd === 'tank' ? e.threat >= 4 : kd === 'support' ? support(e) : kd === 'rush' ? fast(e) : e.threat <= 3));
+      const e = list.length ? list[Math.floor(r() * list.length)] : null;
+      if (!e) continue;
+      const at = [0.5, end * 0.45, end + 1.5][k % 3] + r() * 2;
+      add(e, budget * (0.07 + 0.03 * I), { delay: at, gapMul: kd === 'rush' ? 0.5 : 0.8, mods: kd === 'veteran' ? MOD.HULK : 0 });
+    }
+  }
+
+  // ---- 1.7 modifiers: older enemies get promoted (never the debut, the bosses or returning minibosses)
+  const applied = new Set();
+  {
+    const cloakOk = pool.some((e) => e.stealth && ctx.unlockOf(e) <= w - 2);
+    // back-loaded: a few promoted veterans early, lots of them late
+    const chance = Math.min(0.75, 0.04 + 0.32 * I * Math.pow(prog, 1.5) + (I >= 1.8 ? 0.06 : 0)) * (calm ? 0.35 : 1);
+    for (const g of groups) {
+      if (g.special || g.reprise || g.noMod) continue;
+      const e = ENEMIES[g.unit];
+      const age = w - ctx.unlockOf(e);
+      if (r() >= chance * (age >= 6 ? 1.3 : age <= 2 ? 0.3 : 1)) continue;
+      const opts = [[MOD.HULK, 3], [MOD.QUICK, e.speed < 6.5 ? 2 : 0]];
+      if (I >= 0.9) opts.push([MOD.REGEN, 1.2]);
+      if (I >= 0.9 && cloakOk && !e.stealth) opts.push([MOD.CLOAK, 1.1]);
+      const tot = opts.reduce((a, o) => a + o[1], 0);
+      let v = r() * tot, m = MOD.HULK;
+      for (const [bit, wt] of opts) if ((v -= wt) <= 0) { m = bit; break; }
+      // the worst modes stack two late in the match
+      if (I >= 1.4 && r() < 0.35 * I * prog * prog) m |= m === MOD.HULK ? (e.speed < 6.5 ? MOD.QUICK : MOD.REGEN) : MOD.HULK;
+      const before = modCost(g.mods || 0);
+      g.mods = (g.mods || 0) | m;
+      g.count = Math.max(1, Math.round((g.count * before) / modCost(g.mods)));
+      for (const mi of MOD_INFO) if (g.mods & mi.bit) applied.add(mi.name);
+    }
+    // Taunting (Hard and up): a couple of tough enemies near the front pull every tower onto themselves
+    if (I >= 1.4 && prog >= 0.45 && !calm && r() < 0.15 + 0.2 * I * prog) {
+      const tanks = pool.filter((e) => e.threat >= 3 && seasoned(e) && !e.flying);
+      if (tanks.length) {
+        const e = tanks[Math.floor(r() * tanks.length)];
+        const n = 1 + (r() < I * prog * 0.5 ? 1 : 0);
+        groups.push({ unit: e.id, count: n, gap: 1.6, delay: 1 + r() * 3, path: -1, mods: MOD.TAUNT | (r() < 0.5 * prog ? MOD.HULK : 0) });
+        total += n;
+        applied.add('Taunting');
+      }
+    }
+  }
+
+  // ---- 1.7 rhythms: two groups interleave in alternating bursts instead of arriving one after the other
+  if (!calm && dec.arch !== 'spotlight' && dec.arch !== 'pincer' && r() < Math.min(0.8, 0.2 + 0.25 * I + 0.2 * prog)) {
+    const cand = groups.filter((g) => !g.special && !g.reprise && g.count >= 4 && g.path === -1);
+    if (cand.length >= 2) {
+      const A = cand[0], B = cand.slice(1).sort((a, b) => Math.abs(ENEMIES[b.unit].speed - ENEMIES[A.unit].speed) - Math.abs(ENEMIES[a.unit].speed - ENEMIES[A.unit].speed))[0];
+      const k = Math.max(2, Math.min(5, Math.floor(Math.min(A.count, B.count) / 2)));
+      groups.splice(groups.indexOf(A), 1);
+      groups.splice(groups.indexOf(B), 1);
+      let t = Math.min(A.delay, B.delay);
+      for (let c = 0; c < k; c++) {
+        for (const G of [A, B]) {
+          const n = Math.round((G.count * (c + 1)) / k) - Math.round((G.count * c) / k);
+          if (n <= 0) continue;
+          groups.push({ ...G, count: n, delay: t });
+          t += n * G.gap + 0.45;
+        }
+      }
+    }
+  }
+  if (applied.size) {
+    const names = [...applied];
+    const tag = names.slice(0, 2).join(', ') + (names.length > 2 ? ` +${names.length - 2}` : '');
+    title = title ? `${title} · ${tag}` : `${tag} enemies`;
+  }
   if (dec.guest) {
     const G = ENEMIES[dec.guest.id];
     title = title ? `${title} + ${dec.guest.count}× ${G.name}` : `${dec.guest.count}× ${G.name} return`;
@@ -382,7 +513,7 @@ export function directWave(ctx, w) {
     const sd = kind === 'boss' ? delay + 3 : delay * 0.6 + 2;
     sp.special.forEach((id, k) => groups.push({ unit: id, count: 1, gap: 1, delay: sd + k * 4, path: ctx.pathCount > 1 ? k % ctx.pathCount : 0, hpMul: sp.specialMul || 1, special: true }));
   }
-  return { groups, kind, arch: kind === 'normal' ? dec.arch : kind, title: kind === 'normal' || dec.guest ? title : null, color };
+  return { groups, kind, arch: kind === 'normal' ? dec.arch : kind, title: kind === 'normal' || dec.guest || applied.size ? title : null, color };
 }
 
 // For tools and tests: the role of every wave of a match.

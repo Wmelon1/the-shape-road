@@ -4,6 +4,27 @@ import { ENEMIES } from '../data/enemies.js';
 import { buildEnemyModel } from '../models/enemies.js';
 import { animate, modelColors } from '../engine/model.js';
 import { PATH_HALF } from '../data/maps.js';
+import { MOD } from '../data/mods.js';
+import { glow } from '../engine/materials.js';
+
+// see-through copies of materials for Cloaked enemies (shared, so a cloaked swarm costs nothing extra)
+const cloakMats = new Map();
+function cloakMat(m) {
+  let c = cloakMats.get(m);
+  if (!c) {
+    const ud = m.userData;
+    m.userData = {};
+    c = m.clone();
+    m.userData = ud;
+    c.onBeforeCompile = m.onBeforeCompile;
+    if (m.customProgramCacheKey) c.customProgramCacheKey = m.customProgramCacheKey;
+    c.transparent = true;
+    c.opacity = 0.38;
+    c.depthWrite = false;
+    cloakMats.set(m, c);
+  }
+  return c;
+}
 
 const _p = new THREE.Vector3();
 
@@ -30,6 +51,13 @@ export class Enemy {
     this.flying = !!def.flying;
     this.stealth = !!def.stealth;
     this.size = def.size || 1;
+    // 1.7 modifiers (health doubling for Hulking is already in hpMul)
+    this.mods = o.mods || 0;
+    if (this.mods & MOD.HULK) this.size *= 1.3;
+    if (this.mods & MOD.QUICK) this.baseSpeed *= 1.6;
+    if (this.mods & MOD.CLOAK) this.stealth = true;
+    this.regen = (def.regen || 0) + (this.mods & MOD.REGEN ? 0.012 : 0);
+    this.taunt = !!(this.mods & MOD.TAUNT);
     this.boss = !!def.boss;
     this.mini = !!def.mini;
     this.alive = true;
@@ -61,7 +89,7 @@ export class Enemy {
     this.spawnT = 0;
     this.walk = match.rand() * 6;
     this.lastHitBy = null;
-    this.reward = def.reward;
+    this.reward = Math.round(def.reward * (this.mods & MOD.HULK ? 1.6 : 1) * (this.mods & (MOD.QUICK | MOD.CLOAK | MOD.REGEN | MOD.TAUNT) ? 1.2 : 1));
     this.view = null;
     this.path.sample(this.dist, this.pos, this.lane);
     this.pos.y = this._baseY();
@@ -82,6 +110,26 @@ export class Enemy {
   _buildView() {
     const v = buildEnemyModel(this.def.id, this.def);
     v.scale.setScalar(this.size);
+    if (this.mods & MOD.CLOAK) v.traverse((o) => { if (o.isMesh && o.material) o.material = Array.isArray(o.material) ? o.material.map(cloakMat) : cloakMat(o.material); });
+    if (this.taunt) {
+      // a red beacon over its head: towers can't look away from it
+      const mk = new THREE.Group();
+      // float just above the top of this enemy's own model
+      const bb = new THREE.Box3().setFromObject(v);
+      mk.userData.baseY = (bb.isEmpty() ? 2 : bb.max.y / Math.max(0.01, this.size)) + 0.45;
+      mk.position.y = mk.userData.baseY;
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), glow(0xff3a3a, 2.6));
+      gem.scale.set(1, 1.5, 1);
+      mk.add(gem);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 6, 24), glow(0xff6a4a, 2.2));
+      ring.rotation.x = Math.PI / 2;
+      mk.add(ring);
+      mk.userData.ownGeo = true;
+      gem.userData.ownGeo = true;
+      ring.userData.ownGeo = true;
+      v.add(mk);
+      this.tauntMark = mk;
+    }
     this.view = v;
     this.body = v.userData.body;
     this.colors = modelColors(v);
@@ -244,7 +292,7 @@ export class Enemy {
       if (!this.alive) return;
     }
     const d = this.def;
-    if (d.regen && this.burnT <= 0) this.hp = Math.min(this.maxHp, this.hp + this.maxHp * d.regen * dt);
+    if (this.regen && this.burnT <= 0) this.hp = Math.min(this.maxHp, this.hp + this.maxHp * this.regen * dt);
     if (d.charge) {
       if (this.chargeT > 0) this.chargeT -= dt;
       else if ((this.chargeCd -= dt) <= 0) {
@@ -397,6 +445,9 @@ export class Enemy {
     if (this.burnT > 0 && Math.random() < dt * 14) this.match.fx.fire({ x: this.pos.x, y: this.hitY(), z: this.pos.z }, 0.5 * this.size);
     if (this.slowMul < 0.95 && Math.random() < dt * 5) this.match.fx.trail({ x: this.pos.x + (Math.random() - 0.5) * this.size, y: this.hitY(), z: this.pos.z + (Math.random() - 0.5) * this.size }, 0x9fe8ff, 0.4, 0.5);
     if (this.chargeT > 0 && Math.random() < dt * 30) this.match.fx.dust(this.pos, 1, 0x9a7a5a);
+    if (this.mods & MOD.QUICK && Math.random() < dt * 9) this.match.fx.trail({ x: this.pos.x, y: this.hitY() * 0.7, z: this.pos.z }, 0xffd24a, 0.35, 0.35);
+    if (this.mods & MOD.REGEN && this.hp < this.maxHp && Math.random() < dt * 4) this.match.fx.trail({ x: this.pos.x + (Math.random() - 0.5) * this.size, y: this.hitY() + 0.3, z: this.pos.z + (Math.random() - 0.5) * this.size }, 0x7aff7a, 0.35, 0.6);
+    if (this.tauntMark) { this.tauntMark.rotation.y += dt * 3; this.tauntMark.position.y = this.tauntMark.userData.baseY + Math.sin(t * 4) * 0.12; }
   }
 
   disposeView() {
